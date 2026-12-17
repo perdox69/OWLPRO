@@ -3,79 +3,138 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff8f6">
-  <meta name="description" content="จดหมายฉบับเล็ก ๆ ที่เขียนขึ้นด้วยความรัก">
-  <title>ถึงคนพิเศษ — บันทึกบอกรัก</title>
+  <meta name="theme-color" content="#f7f1e9">
+  <meta name="description" content="จดหมายเล็ก ๆ สำหรับคนพิเศษ">
+  <title>ถึงเธอ — จดหมายฉบับพิเศษ</title>
   <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f1e9;
+      --ink: #38282a;
+      --muted: #887876;
+      --rose: #a84955;
+      --rose-light: #d98d87;
+      --line: #e7dcd2;
+      --white: #fffdf9;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: Inter, "Noto Sans Thai", "Segoe UI", sans-serif; }
-    .love-page { --rose:#c34566; position:relative; display:flex; min-height:100svh; flex-direction:column; overflow:hidden; background:#fff8f6; color:#593c43; }
-    .love-nav { z-index:2; display:flex; align-items:center; gap:10px; padding:25px clamp(20px,6vw,84px); color:#79545c; font-size:13px; font-weight:600; }
-    .brand-mark { display:grid; width:32px; height:32px; place-items:center; border:1px solid #f0d5d9; border-radius:50%; color:var(--rose); }
-    .nav-date { margin-left:auto; color:#b39499; font-size:11px; letter-spacing:.12em; text-transform:uppercase; }
-    .love-hero { z-index:1; display:flex; width:min(100% - 32px,700px); flex:1; flex-direction:column; align-items:center; justify-content:center; align-self:center; padding:20px 0 42px; text-align:center; }
-    .eyebrow { display:flex; align-items:center; gap:9px; color:#bd7a88; font-size:10px; font-weight:700; letter-spacing:.24em; }
-    h1 { margin:23px 0 11px; color:#53373f; font-size:clamp(38px,7vw,64px); font-weight:700; letter-spacing:-.055em; line-height:1.35; }
-    h1 span { color:var(--rose); }
-    .love-intro { margin:0 0 28px; color:#96757b; font-size:15px; line-height:1.9; }
-    .letter { width:min(100%,390px); min-height:264px; padding:16px; border:1px solid #f1dfe0; border-radius:18px; background:rgba(255,255,255,.82); box-shadow:0 20px 65px rgba(141,74,92,.1); }
-    .letter-top { display:flex; align-items:center; justify-content:space-between; padding:2px 4px 13px; color:#b78a92; font-size:11px; letter-spacing:.05em; }
-    .envelope { display:flex; width:100%; min-height:202px; flex-direction:column; align-items:center; justify-content:center; border:1px solid #f2d8dc; border-radius:12px; background:radial-gradient(ellipse at 50% -20%,#fff 0,#fff4f2 68%); color:#855b64; cursor:pointer; transition:transform .2s,border-color .2s; }
-    .envelope:hover { transform:translateY(-2px); border-color:#e9bbc4; }
-    .envelope-heart,.message-heart { display:grid; width:58px; height:58px; place-items:center; margin-bottom:11px; border-radius:50%; background:#fbe5e8; color:var(--rose); }
-    .envelope-label { font-size:14px; font-weight:600; }
-    .envelope-hint { margin-top:6px; color:#c49ba2; font-size:10px; letter-spacing:.1em; }
-    .letter-message { display:flex; min-height:202px; flex-direction:column; align-items:center; justify-content:center; animation:note-in .4s ease both; }
-    .message-heart { width:48px; height:48px; margin:0; }
-    .letter-message p { max-width:290px; margin:14px 0 7px; color:#65454d; font-size:15px; line-height:1.8; }
-    .letter-message strong { color:var(--rose); font-size:15px; }
-    .another-note { display:inline-flex; align-items:center; gap:7px; margin-top:13px; padding:8px 13px; border:1px solid #f0d9dd; border-radius:20px; background:white; color:#a76675; font-size:11px; cursor:pointer; }
-    .love-footer { margin-top:25px; color:#b38e94; font-size:12px; }
-    .love-footer span { padding:0 5px; color:#d38898; }
-    .music-note { position:absolute; right:clamp(20px,6vw,84px); bottom:28px; display:flex; align-items:center; gap:9px; color:#b08d93; font-size:10px; letter-spacing:.08em; }
-    .equalizer { display:flex; height:13px; align-items:center; gap:2px; }
-    .equalizer i { width:2px; height:5px; border-radius:2px; background:#d58b98; animation:equalize .8s ease-in-out infinite alternate; }
-    .equalizer i:nth-child(2) { height:11px; animation-delay:.2s; }.equalizer i:nth-child(3) { height:7px; animation-delay:.4s; }.equalizer i:nth-child(4) { height:10px; animation-delay:.1s; }
-    .love-glow { position:absolute; width:390px; height:390px; border-radius:50%; pointer-events:none; }
-    .love-glow-one { top:-240px; left:-170px; background:radial-gradient(circle,#fce6e6 0,transparent 70%); }.love-glow-two { right:-210px; bottom:-250px; background:radial-gradient(circle,#fbe4e9 0,transparent 70%); }
-    .love-stars { position:absolute; top:15%; right:12%; color:#e8c1c5; font-size:14px; letter-spacing:12px; opacity:.7; }
-    .floating-heart { position:absolute; color:#e7b8c0; opacity:.65; animation:float-heart 5s ease-in-out infinite; }
-    .heart-a { top:38%; left:12%; font-size:30px; }.heart-b { top:62%; right:12%; font-size:17px; animation-delay:-2s; }.heart-c { top:22%; left:20%; font-size:15px; animation-delay:-3s; }
-    @keyframes note-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes float-heart { 50% { transform:translateY(-10px) rotate(8deg); } }
-    @keyframes equalize { to { transform:scaleY(.45); } }
-    @media(max-width:600px) { .love-nav { padding-top:18px; padding-bottom:18px; }.nav-date { font-size:9px; }.love-hero { padding:10px 0 70px; }h1 { margin-top:18px; }.love-intro { margin-bottom:22px; }.letter { width:min(100%,360px); }.love-stars { top:12%; right:-8%; }.heart-a { left:3%; }.heart-b { right:4%; }.heart-c { left:8%; }.music-note { right:50%; bottom:18px; transform:translateX(50%); white-space:nowrap; } }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; } }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: Tahoma, "Leelawadee UI", sans-serif; }
+    button { font: inherit; }
+    .page { position: relative; min-height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 77% 45%, #f1dfd4 0, transparent 34%), var(--paper); }
+    .page::before { position: absolute; inset: 0; background-image: radial-gradient(#8e5e4b 0.45px, transparent 0.45px); background-size: 8px 8px; content: ""; opacity: .075; pointer-events: none; }
+    .topbar { position: relative; z-index: 2; display: flex; max-width: 1280px; align-items: center; justify-content: space-between; margin: auto; padding: 27px 56px; border-bottom: 1px solid rgba(125, 88, 77, .16); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 39px; height: 39px; place-items: center; border: 1px solid #dcbcb1; border-radius: 50%; color: var(--rose); font-size: 19px; }
+    .brand-name { font-family: Georgia, serif; font-size: 15px; letter-spacing: .04em; }
+    .brand-name small { display: block; margin-top: 3px; color: var(--muted); font-family: Tahoma, sans-serif; font-size: 9px; letter-spacing: .18em; }
+    .edition { color: #927d76; font-size: 10px; letter-spacing: .14em; }
+    .hero { position: relative; z-index: 1; display: grid; width: min(100% - 112px, 1120px); min-height: calc(100svh - 94px); grid-template-columns: 1.02fr .98fr; align-items: center; gap: clamp(32px, 7vw, 92px); margin: auto; padding: 44px 0 62px; }
+    .copy { padding: 10px 0 0; }
+    .overline { display: flex; align-items: center; gap: 11px; color: var(--rose); font-size: 10px; font-weight: 700; letter-spacing: .19em; }
+    .overline::before { width: 27px; height: 1px; background: var(--rose-light); content: ""; }
+    h1 { max-width: 620px; margin: 23px 0 17px; font-size: clamp(42px, 5.7vw, 70px); font-weight: 700; letter-spacing: -.065em; line-height: 1.3; }
+    h1 em { color: var(--rose); font-style: normal; }
+    .intro { max-width: 380px; margin: 0; color: var(--muted); font-size: 15px; line-height: 2; }
+    .open-button { display: inline-flex; align-items: center; gap: 23px; margin-top: 31px; padding: 15px 18px 15px 22px; border: 0; border-radius: 3px; background: var(--rose); box-shadow: 0 7px 18px rgba(168, 73, 85, .17); color: white; cursor: pointer; font-size: 13px; transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+    .open-button:hover { transform: translateY(-2px); background: #903d49; box-shadow: 0 10px 22px rgba(168, 73, 85, .22); }
+    .button-arrow { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; font-size: 16px; }
+    .signature { display: flex; align-items: center; gap: 11px; margin-top: 44px; color: #9a8981; font-size: 11px; }
+    .signature::before { width: 28px; height: 1px; background: #cdbbb0; content: ""; }
+    .art { position: relative; display: grid; min-height: 510px; place-items: center; }
+    .art-halo { position: absolute; width: min(100%, 470px); aspect-ratio: 1; border: 1px solid rgba(168,73,85,.15); border-radius: 49% 51% 44% 56% / 51% 44% 56% 49%; transform: rotate(-14deg); }
+    .art-halo::before,.art-halo::after { position: absolute; border: 1px solid rgba(168,73,85,.12); border-radius: 50%; content: ""; }
+    .art-halo::before { inset: 19px -18px -14px 13px; transform: rotate(24deg); }
+    .art-halo::after { inset: -15px 22px 16px -13px; transform: rotate(-29deg); }
+    .spark { position: absolute; z-index: 3; color: #bb7772; font-family: Georgia, serif; }
+    .spark-one { top: 11%; right: 11%; font-size: 24px; }.spark-two { top: 25%; left: 8%; font-size: 13px; }.spark-three { right: 8%; bottom: 17%; font-size: 16px; }
+    .letter { position: absolute; z-index: 2; top: 11%; left: 50%; width: 258px; min-height: 322px; padding: 29px 25px; background: var(--white); box-shadow: 0 18px 50px rgba(83, 54, 48, .14); transform: translateX(-50%) rotate(-5deg); }
+    .letter::before { position: absolute; top: -7px; left: 50%; width: 53px; height: 17px; background: rgba(202, 153, 133, .42); content: ""; transform: translateX(-50%) rotate(2deg); }
+    .letter-kicker { color: #a98279; font-family: Georgia, serif; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
+    .letter-heart { display: grid; width: 54px; height: 54px; place-items: center; margin: 23px 0 17px; border-radius: 50%; background: #f7e7e0; color: var(--rose); font-size: 24px; }
+    .letter-title { margin: 0; font-family: Georgia, serif; font-size: 23px; font-weight: 400; line-height: 1.3; }
+    .letter-title i { color: var(--rose); font-weight: 400; }
+    .letter-lines { display: grid; gap: 9px; margin-top: 21px; }
+    .letter-lines span { display: block; width: 100%; height: 1px; background: #eee5dc; }.letter-lines span:nth-child(2) { width: 84%; }.letter-lines span:nth-child(3) { width: 63%; }
+    .letter-from { margin-top: 22px; color: #a8877d; font-size: 10px; }
+    .envelope { position: absolute; z-index: 3; bottom: 8%; left: 50%; width: 306px; height: 188px; overflow: hidden; border-radius: 4px; background: linear-gradient(140deg,#d88e82,#bc626a 72%); box-shadow: 0 20px 35px rgba(118, 63, 62, .23); transform: translateX(-50%) rotate(4deg); }
+    .envelope::before { position: absolute; inset: 0; background: linear-gradient(145deg, transparent 49.6%, rgba(255,246,232,.52) 50%, transparent 50.6%), linear-gradient(35deg, transparent 49.6%, rgba(255,246,232,.44) 50%, transparent 50.6%); content: ""; }
+    .envelope::after { position: absolute; top: -72px; left: 50%; width: 205px; height: 205px; border: 1px solid rgba(255,247,235,.45); background: linear-gradient(145deg,#df9b8c,#c66e73); content: ""; transform: translateX(-50%) rotate(45deg); }
+    .seal { position: absolute; z-index: 2; top: 49%; left: 50%; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgba(255,240,222,.68); border-radius: 50%; background: #a84653; box-shadow: 0 3px 8px rgba(89,37,42,.18); color: #ffede0; font-size: 18px; transform: translate(-50%,-50%); }
+    .art-caption { position: absolute; right: 3%; bottom: 3%; color: #9a827c; font-family: Georgia, serif; font-size: 10px; font-style: italic; letter-spacing: .08em; }
+    dialog { width: min(440px, calc(100% - 32px)); padding: 0; border: 1px solid #e9d8cc; border-radius: 5px; background: var(--white); box-shadow: 0 28px 90px rgba(52,31,31,.25); color: var(--ink); }
+    dialog::backdrop { background: rgba(48,34,34,.48); backdrop-filter: blur(3px); }
+    .note-card { position: relative; padding: 42px 38px 31px; text-align: center; }
+    .close-button { position: absolute; top: 12px; right: 14px; width: 33px; height: 33px; border: 1px solid #eadbd2; border-radius: 50%; background: transparent; color: #806c68; cursor: pointer; font-size: 18px; }
+    .note-heart { color: var(--rose); font-size: 29px; }
+    .note-card h2 { margin: 12px 0 16px; font-family: Georgia,serif; font-size: 25px; font-weight: 400; }
+    .note-card p { min-height: 70px; margin: 0 auto; color: #745f5d; font-size: 15px; line-height: 2; }
+    .note-sign { margin-top: 23px; color: var(--rose); font-size: 14px; }
+    .next-button { margin-top: 24px; padding: 10px 16px; border: 1px solid #dfc8bd; border-radius: 3px; background: transparent; color: #835851; cursor: pointer; font-size: 12px; }
+    .next-button:hover { background: #fbf2eb; }
+    @media (max-width: 760px) {
+      .topbar { padding: 18px 22px; }.edition { max-width: 125px; text-align: right; line-height: 1.7; }
+      .hero { width: min(100% - 44px, 550px); min-height: auto; grid-template-columns: 1fr; gap: 9px; padding: 51px 0 45px; }
+      .copy { padding: 0; } h1 { max-width: 500px; margin: 18px 0 12px; font-size: clamp(41px, 10vw, 61px); }
+      .intro { max-width: 340px; font-size: 14px; }.open-button { margin-top: 23px; }.signature { margin-top: 27px; }
+      .art { min-height: 390px; margin-top: 7px; }.art-halo { width: min(100%, 360px); }.letter { top: 9%; width: 218px; min-height: 278px; padding: 24px 21px; }
+      .letter-heart { width: 46px; height: 46px; margin: 17px 0 13px; }.letter-title { font-size: 20px; }.letter-lines { margin-top: 16px; }.letter-from { margin-top: 17px; }
+      .envelope { bottom: 6%; width: 260px; height: 155px; }.envelope::after { top: -86px; width: 185px; height: 185px; }.seal { width: 38px; height: 38px; }.art-caption { right: 2%; bottom: 0; }
+    }
+    @media (max-width: 390px) { .hero { width: calc(100% - 36px); padding-top: 39px; }.brand-name { font-size: 13px; }.edition { font-size: 8px; }.art { min-height: 350px; }.letter { width: 198px; min-height: 256px; }.envelope { width: 238px; height: 142px; }.art-caption { font-size: 9px; } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
   </style>
 </head>
 <body>
-  <main class="love-page">
-    <div class="love-glow love-glow-one"></div><div class="love-glow love-glow-two"></div>
-    <div class="love-stars" aria-hidden="true">✦　·　　 ✧　　　 ·　✦</div>
-    <nav class="love-nav"><span class="brand-mark">♥</span><span>บันทึกถึงคนพิเศษ</span><span class="nav-date">A little note for you</span></nav>
-    <section class="love-hero">
-      <div class="eyebrow">✧ &nbsp; MADE WITH LOVE &nbsp; ✧</div>
-      <h1>ถึงคนที่ทำให้<br>โลกของเรา<span> น่ารักขึ้น</span></h1>
-      <p class="love-intro">มีบางอย่างที่อยากบอกเธอ<br>กดเปิดดูสิ 💌</p>
-      <div class="letter">
-        <div class="letter-top"><span>จดหมายฉบับเล็ก ๆ</span><span>♥</span></div>
-        <button class="envelope" id="open-letter" aria-label="เปิดจดหมายบอกรัก"><span class="envelope-heart">♥</span><span class="envelope-label">แตะเพื่อเปิดจดหมาย</span><span class="envelope-hint">with all my heart</span></button>
-        <div class="letter-message" id="letter-message" hidden><span class="message-heart">♥</span><p id="note-text"></p><strong>รักเธอนะ 💗</strong><button class="another-note" id="another-note">♡ &nbsp; อ่านอีกข้อความ</button></div>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">♡</span><span class="brand-name">ถึงเธอ<small>A LETTER FOR YOU</small></span></div>
+      <span class="edition">A LITTLE NOTE · NO. 01</span>
+    </header>
+    <section class="hero" aria-labelledby="headline">
+      <div class="copy">
+        <div class="overline">เขียนไว้ให้คนพิเศษ</div>
+        <h1 id="headline">มีเรื่องอยากบอก<br><em>เธอคนเดียว</em></h1>
+        <p class="intro">บางความรู้สึกก็อยากเก็บไว้ในจดหมาย<br>แล้วส่งให้ถึงมือคนที่สำคัญที่สุด</p>
+        <button class="open-button" id="open-letter" type="button"><span>เปิดอ่านจดหมาย</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+        <div class="signature">เขียนด้วยความรู้สึกดี ๆ</div>
       </div>
-      <div class="love-footer"><span>♡</span> ไม่ต้องมีวันพิเศษ ก็รักได้ทุกวัน <span>♡</span></div>
+      <div class="art" aria-label="ภาพประกอบจดหมายรักและซองจดหมาย">
+        <div class="art-halo"></div><span class="spark spark-one" aria-hidden="true">✳</span><span class="spark spark-two" aria-hidden="true">✦</span><span class="spark spark-three" aria-hidden="true">✧</span>
+        <article class="letter" aria-hidden="true">
+          <div class="letter-kicker">A little love note</div><div class="letter-heart">♡</div>
+          <p class="letter-title">To my<br><i>favorite person</i></p>
+          <div class="letter-lines"><span></span><span></span><span></span></div>
+          <div class="letter-from">with love, always</div>
+        </article>
+        <div class="envelope" aria-hidden="true"><span class="seal">♡</span></div>
+        <div class="art-caption">sealed with a little love</div>
+      </div>
     </section>
-    <div class="music-note">♫ &nbsp; a song for you <span class="equalizer"><i></i><i></i><i></i><i></i></span></div>
-    <div class="floating-heart heart-a">♡</div><div class="floating-heart heart-b">♥</div><div class="floating-heart heart-c">♡</div>
   </main>
+  <dialog id="love-dialog" aria-labelledby="note-title">
+    <div class="note-card">
+      <button class="close-button" id="close-note" type="button" aria-label="ปิดจดหมาย">×</button>
+      <div class="note-heart" aria-hidden="true">♡</div>
+      <h2 id="note-title">ถึงคนพิเศษ</h2>
+      <p id="note-text"></p>
+      <div class="note-sign">รักเธอนะ ♡</div>
+      <button class="next-button" id="another-note" type="button">อ่านอีกข้อความ &nbsp;→</button>
+    </div>
+  </dialog>
   <script>
-    const notes = ["ขอบคุณที่ทำให้วันธรรมดาของเราพิเศษขึ้นเสมอ", "รอยยิ้มของเธอเป็นสิ่งที่เราอยากเห็นทุกวันเลย", "ไม่ว่าจะวันไหน เราก็ยังเลือกเธอเหมือนเดิมนะ"];
-    let current = 0;
-    const opener = document.getElementById("open-letter");
-    const message = document.getElementById("letter-message");
+    const notes = [
+      "ขอบคุณที่เข้ามาทำให้วันธรรมดาของเรากลายเป็นวันที่พิเศษ แค่มีเธออยู่ใกล้ ๆ โลกก็น่าอยู่ขึ้นเยอะเลย",
+      "ถ้าเลือกเก็บช่วงเวลาดี ๆ ไว้ได้หนึ่งอย่าง เราจะเลือกทุกช่วงเวลาที่มีเธออยู่ด้วยเสมอ",
+      "ไม่ต้องเป็นวันพิเศษก็ได้ แค่อยากบอกให้รู้ว่าเราดีใจที่มีเธอ และจะคอยอยู่ข้าง ๆ เธอนะ"
+    ];
+    let currentNote = 0;
+    const dialog = document.getElementById("love-dialog");
     const noteText = document.getElementById("note-text");
-    function showNote() { noteText.textContent = notes[current]; message.hidden = false; message.style.animation = "none"; requestAnimationFrame(() => { message.style.animation = "note-in .4s ease both"; }); }
-    opener.addEventListener("click", () => { opener.hidden = true; showNote(); });
-    document.getElementById("another-note").addEventListener("click", () => { current = (current + 1) % notes.length; showNote(); });
+    function showNote() { noteText.textContent = notes[currentNote]; }
+    document.getElementById("open-letter").addEventListener("click", () => { currentNote = 0; showNote(); dialog.showModal(); });
+    document.getElementById("close-note").addEventListener("click", () => dialog.close());
+    document.getElementById("another-note").addEventListener("click", () => { currentNote = (currentNote + 1) % notes.length; showNote(); });
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   </script>
 </body>
 </html>
