@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f1e9">
-  <meta name="description" content="ข้อความสั้น ๆ ที่อยากบอกมอม">
+  <meta id="page-description" name="description" content="ข้อความสั้น ๆ ที่อยากบอกมอม">
   <title>ถึงมอม — มีเรื่องอยากบอก</title>
   <style>
     :root {
@@ -87,27 +87,27 @@
 <body>
   <main class="page">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">♡</span><span class="brand-name">ถึงมอม<small>JUST FOR YOU</small></span></div>
-      <span class="edition">A LITTLE NOTE · NO. 01</span>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">♡</span><span class="brand-name"><span id="brand-name">ถึงมอม</span><small id="brand-subtitle">JUST FOR YOU</small></span></div>
+      <span class="edition" id="edition">A LITTLE NOTE · NO. 01</span>
     </header>
     <section class="hero" aria-labelledby="headline">
       <div class="copy">
-        <div class="overline">มอม อ่านอันนี้ก่อน</div>
-        <h1 id="headline">มอม รู้ปะ<br><em>เราชอบมอมมากนะ</em></h1>
-        <p class="intro">ก็ไม่มีอะไรหรอก แค่อยากบอกว่า<br>อยู่กับมอมแล้วเรามีความสุขมาก</p>
-        <button class="open-button" id="open-letter" type="button"><span>กดอ่านหน่อย</span><span class="button-arrow" aria-hidden="true">↗</span></button>
-        <div class="signature">จากเรา คนที่ชอบมอมมาก ๆ</div>
+        <div class="overline" id="overline">มอม อ่านอันนี้ก่อน</div>
+        <h1 id="headline"><span id="headline-first">มอม รู้ปะ</span><br><em id="headline-second">เราชอบมอมมากนะ</em></h1>
+        <p class="intro"><span id="intro-first">ก็ไม่มีอะไรหรอก แค่อยากบอกว่า</span><br><span id="intro-second">อยู่กับมอมแล้วเรามีความสุขมาก</span></p>
+        <button class="open-button" id="open-letter" type="button"><span id="open-label">กดอ่านหน่อย</span><span class="button-arrow" aria-hidden="true">↗</span></button>
+        <div class="signature" id="signature">จากเรา คนที่ชอบมอมมาก ๆ</div>
       </div>
       <div class="art" aria-label="ภาพประกอบจดหมายถึงมอม">
         <div class="art-halo"></div><span class="spark spark-one" aria-hidden="true">✳</span><span class="spark spark-two" aria-hidden="true">✦</span><span class="spark spark-three" aria-hidden="true">✧</span>
         <article class="letter" aria-hidden="true">
-          <div class="letter-kicker">เขียนถึงมอม</div><div class="letter-heart">♡</div>
-          <p class="letter-title">มอม<br><i>คนโปรดของเรา</i></p>
+          <div class="letter-kicker" id="letter-kicker">เขียนถึงมอม</div><div class="letter-heart">♡</div>
+          <p class="letter-title"><span id="letter-name">มอม</span><br><i id="letter-tagline">คนโปรดของเรา</i></p>
           <div class="letter-lines"><span></span><span></span><span></span></div>
-          <div class="letter-from">จากคนข้าง ๆ</div>
+          <div class="letter-from" id="letter-from">จากคนข้าง ๆ</div>
         </article>
         <div class="envelope" aria-hidden="true"><span class="seal">♡</span></div>
-        <div class="art-caption">sealed with a little love</div>
+        <div class="art-caption" id="art-caption">sealed with a little love</div>
       </div>
     </section>
   </main>
@@ -117,16 +117,59 @@
       <div class="note-heart" aria-hidden="true">♡</div>
       <h2 id="note-title">ถึงมอม</h2>
       <p id="note-text"></p>
-      <div class="note-sign">รักนะมอม ♡</div>
-      <button class="next-button" id="another-note" type="button">อ่านอีกอัน &nbsp;→</button>
+      <div class="note-sign" id="note-sign">รักนะมอม ♡</div>
+      <button class="next-button" id="another-note" type="button"><span id="next-label">อ่านอีกอัน</span> &nbsp;→</button>
     </div>
   </dialog>
   <script>
-    const notes = [
-      "มอม ขอบคุณนะที่อยู่ด้วยกัน เราชอบเวลาที่ได้คุยกับมอม ถึงจะคุยเรื่องเดิม ๆ ก็ยังสนุก",
-      "บางทีเราก็ไม่รู้จะพูดยังไง แต่เราแฮปปี้มากเลยที่มีมอมอยู่ในชีวิต",
-      "วันนี้ก็รักมอม พรุ่งนี้ก็รักเหมือนเดิมนะ แค่อยากบอกไว้เฉย ๆ"
-    ];
+    // ✏️ แก้ข้อความทั้งเว็บได้ในส่วนนี้ แล้วบันทึกไฟล์ index.html
+    const pageCopy = {
+      recipient: "มอม",
+      pageTitle: "ถึงมอม — มีเรื่องอยากบอก",
+      description: "ข้อความสั้น ๆ ที่อยากบอกมอม",
+      brandSubtitle: "JUST FOR YOU",
+      edition: "A LITTLE NOTE · NO. 01",
+      overline: "มอม อ่านอันนี้ก่อน",
+      headlineFirst: "มอม รู้ปะ",
+      headlineSecond: "เราชอบมอมมากนะ",
+      introFirst: "ก็ไม่มีอะไรหรอก แค่อยากบอกว่า",
+      introSecond: "อยู่กับมอมแล้วเรามีความสุขมาก",
+      openLabel: "กดอ่านหน่อย",
+      signature: "จากเรา คนที่ชอบมอมมาก ๆ",
+      letterKicker: "เขียนถึงมอม",
+      letterTagline: "คนโปรดของเรา",
+      letterFrom: "จากคนข้าง ๆ",
+      artCaption: "sealed with a little love",
+      noteSign: "รักนะมอม ♡",
+      nextLabel: "อ่านอีกอัน",
+      messages: [
+        "มอม ขอบคุณนะที่อยู่ด้วยกัน เราชอบเวลาที่ได้คุยกับมอม ถึงจะคุยเรื่องเดิม ๆ ก็ยังสนุก",
+        "บางทีเราก็ไม่รู้จะพูดยังไง แต่เราแฮปปี้มากเลยที่มีมอมอยู่ในชีวิต",
+        "วันนี้ก็รักมอม พรุ่งนี้ก็รักเหมือนเดิมนะ แค่อยากบอกไว้เฉย ๆ"
+      ]
+    };
+    const setText = (id, value) => { document.getElementById(id).textContent = value; };
+    document.title = pageCopy.pageTitle;
+    document.getElementById("page-description").content = pageCopy.description;
+    setText("brand-name", `ถึง${pageCopy.recipient}`);
+    setText("brand-subtitle", pageCopy.brandSubtitle);
+    setText("edition", pageCopy.edition);
+    setText("overline", pageCopy.overline);
+    setText("headline-first", pageCopy.headlineFirst);
+    setText("headline-second", pageCopy.headlineSecond);
+    setText("intro-first", pageCopy.introFirst);
+    setText("intro-second", pageCopy.introSecond);
+    setText("open-label", pageCopy.openLabel);
+    setText("signature", pageCopy.signature);
+    setText("letter-kicker", pageCopy.letterKicker);
+    setText("letter-name", pageCopy.recipient);
+    setText("letter-tagline", pageCopy.letterTagline);
+    setText("letter-from", pageCopy.letterFrom);
+    setText("art-caption", pageCopy.artCaption);
+    setText("note-title", `ถึง${pageCopy.recipient}`);
+    setText("note-sign", pageCopy.noteSign);
+    setText("next-label", pageCopy.nextLabel);
+    const notes = pageCopy.messages;
     let currentNote = 0;
     const dialog = document.getElementById("love-dialog");
     const noteText = document.getElementById("note-text");
