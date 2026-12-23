@@ -4,84 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080807">
-  <title>ช่อทานตะวันให้มอม</title>
+  <title>Sunflower</title>
   <style>
-    :root { color-scheme:dark; --gold:#e6b967; --cream:#f4e5c9; --dim:#bba887; }
     * { box-sizing:border-box; }
     html,body { margin:0; min-height:100%; }
-    body { background:#080807; color:var(--cream); font-family:Tahoma,"Leelawadee UI",sans-serif; }
-    button { font:inherit; color:inherit; cursor:pointer; }
-    .garden { position:relative; display:flex; min-height:100svh; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; isolation:isolate; padding:44px 20px 35px; background:radial-gradient(ellipse at 50% 39%,#171209 0,#0d0b06 30%,#080807 65%); }
-    .garden::before { position:absolute; z-index:-1; inset:0; content:""; pointer-events:none; background:radial-gradient(ellipse at 57% 35%,rgba(205,132,39,.16),transparent 36%); animation:glow 7s ease-in-out infinite alternate; }
-    .garden::after { position:absolute; z-index:3; inset:0; content:""; pointer-events:none; box-shadow:inset 0 0 100px 20px rgba(0,0,0,.7); }
-    .top { position:absolute; z-index:4; top:23px; left:0; right:0; text-align:center; color:#bfa471; font-family:Georgia,serif; font-size:10px; letter-spacing:.3em; text-transform:uppercase; }
-    .art { position:relative; top:-4vh; width:min(100vw,620px,calc((100svh - 155px) * .8)); min-width:220px; aspect-ratio:4/5; z-index:1; }
+    body { background:#080807; }
+    .garden { min-height:100svh; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at 50% 42%,#171209 0,#0d0b06 30%,#080807 67%); }
+    .art { position:relative; width:min(100vw,740px,calc(100svh * .8)); aspect-ratio:4/5; }
     canvas { position:absolute; inset:0; display:block; width:100%; height:100%; }
     #lightmap { opacity:0; filter:blur(.7px); pointer-events:none; }
-    #atmosphere { pointer-events:none; }
-    .caption { position:relative; top:-4vh; z-index:4; width:min(100%,560px); margin-top:4px; text-align:center; opacity:0; transform:translateY(12px); transition:opacity 1s ease,transform 1s ease; }
-    .caption.ready { opacity:1; transform:translateY(0); }
-    .caption h1 { margin:0; font-size:clamp(25px,5vw,43px); font-weight:500; line-height:1.4; color:#f4dfb5; text-shadow:0 0 28px rgba(233,170,66,.22); }
-    .caption p { margin:6px 0 0; color:#bbaa8b; font-size:13px; line-height:1.8; }
-    .actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:17px; }
-    .action { border:1px solid rgba(218,175,92,.46); border-radius:30px; padding:10px 17px; background:rgba(32,24,12,.55); color:#e4cca0; font-size:12px; transition:background .25s,border-color .25s,transform .25s; }
-    .action:hover { background:rgba(192,139,53,.17); border-color:var(--gold); transform:translateY(-2px); }
-    .action:focus-visible,.close:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
-    dialog { width:min(440px,calc(100% - 32px)); padding:0; border:1px solid #6c502b; border-radius:12px; background:#19120b; color:var(--cream); box-shadow:0 20px 90px #000; }
-    dialog::backdrop { background:rgba(0,0,0,.65); backdrop-filter:blur(4px); }
-    .note { position:relative; padding:37px 30px 28px; text-align:center; animation:note-in .4s ease both; }
-    .close { position:absolute; top:12px; right:13px; width:30px; height:30px; border:1px solid #735a33; border-radius:50%; background:transparent; }
-    .note-mark { color:var(--gold); font-size:27px; }
-    .note h2 { margin:7px 0 12px; color:var(--gold); font-weight:500; }
-    .note p { min-height:78px; margin:0 0 17px; color:#e0cdb0; font-size:15px; line-height:2; }
-    @keyframes glow { to { opacity:.62; transform:scale(1.08); } }
-    @keyframes note-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-    @media(max-height:620px) { .garden { padding-top:34px; padding-bottom:15px; }.top { top:10px; }.art { width:min(70vw,360px,calc((100svh - 130px) * .8)); min-width:150px; }.caption p { margin:0; }.actions { margin-top:8px; }.caption h1 { font-size:25px; } }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
   </style>
 </head>
 <body>
   <main class="garden">
-    <div class="top" id="top-label">A SUNFLOWER FOR MOM</div>
-    <div class="art"><canvas id="lightmap" width="1120" height="1400" aria-hidden="true"></canvas><canvas id="bouquet" width="1120" height="1400" role="img" aria-label="ช่อดอกทานตะวันสีทองค่อย ๆ ก่อตัวจากอักขระ"></canvas><canvas id="atmosphere" width="1120" height="1400" aria-hidden="true"></canvas></div>
-    <section class="caption" id="caption">
-      <h1 id="caption-title">ช่อนี้ให้มอมนะ</h1>
-      <p id="caption-sub">ตั้งใจทำให้มอมโดยเฉพาะเลย</p>
-      <div class="actions">
-        <button class="action" id="read-note" type="button">♡ อ่านข้อความ</button>
-        <button class="action" id="replay" type="button">↻ ดูอีกที</button>
-      </div>
-    </section>
-  </main>
-  <dialog id="note-dialog" aria-labelledby="note-title">
-    <div class="note">
-      <button class="close" id="close-note" type="button" aria-label="ปิดข้อความ">×</button>
-      <div class="note-mark" aria-hidden="true">♡</div>
-      <h2 id="note-title">ถึงมอม</h2>
-      <p id="note-text"></p>
-      <button class="action" id="next-note" type="button">อ่านอีกอัน →</button>
+    <div class="art">
+      <canvas id="lightmap" width="1120" height="1400" aria-hidden="true"></canvas>
+      <canvas id="bouquet" width="1120" height="1400" role="img" aria-label="ช่อดอกทานตะวันสีทอง"></canvas>
     </div>
-  </dialog>
+  </main>
   <script>
-    // ✏️ แก้ข้อความทั้งหมดได้ตรงนี้
-    const pageCopy = {
-      recipient: "มอม",
-      title: "ช่อนี้ให้มอมนะ",
-      subtitle: "ตั้งใจทำให้มอมโดยเฉพาะเลย",
-      messages: [
-        "มอม ขอบคุณนะที่อยู่ด้วยกัน เราชอบเวลาที่ได้คุยกับมอม ถึงจะคุยเรื่องเดิม ๆ ก็ยังสนุก",
-        "บางทีเราก็ไม่รู้จะพูดยังไง แต่เราแฮปปี้มากเลยที่มีมอมอยู่ในชีวิต",
-        "วันนี้ก็รักมอม พรุ่งนี้ก็รักเหมือนเดิมนะ แค่อยากบอกไว้เฉย ๆ"
-      ]
-    };
-    document.title="ช่อทานตะวันให้"+pageCopy.recipient;
-    document.getElementById("top-label").textContent="A SUNFLOWER FOR "+pageCopy.recipient;
-    document.getElementById("caption-title").textContent=pageCopy.title;
-    document.getElementById("caption-sub").textContent=pageCopy.subtitle;
-    document.getElementById("note-title").textContent="ถึง"+pageCopy.recipient;
-
     const W=560,H=700,S=2, canvas=document.getElementById("bouquet");
-    const points=[], butterflies=[];
+    const points=[];
     let seed=71931;
     function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
     const range=(a,b)=>a+(b-a)*random();
@@ -277,24 +220,7 @@
         ox:160*ring*Math.cos(theta),oy:230+122*pole,oz:68*ring*Math.sin(theta)});
     }
     points.sort((a,b)=>a.z-b.z);
-    function butterfly(x,y,z,scale) {
-      const wing=[];
-      for(const side of [-1,1]) for(let lobe=0;lobe<2;lobe++) {
-        for(let i=1;i<=18;i++) for(let j=-5;j<=5;j++) {
-          const t=i/18,u=j/5,len=lobe?17:27,w=(lobe?6:9)*Math.sin(Math.PI*t)**.7;
-          const px=side*(3+len*t),py=(lobe?1:-2)+(lobe?11:-20)*t+u*w;
-          const edge=Math.abs(u)>.78||t>.93;
-          wing.push({x:px,y:py,color:edge?"#cba751":((i+j)%4===0?"#6ca399":"#347e72")});
-        }
-      }
-      butterflies.push({x,y,z,scale,wing});
-    }
-    butterfly(112,90,45,1);butterfly(-146,143,35,.65);
-    const dust=Array.from({length:55},()=>({x:range(-235,235),y:range(40,580),p:random()*6.28}));
     const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const effectCanvas=document.getElementById("atmosphere");
-    const fx=effectCanvas.getContext("2d");
-    fx.scale(S,S);
     // Each visible mark comes from a small monospace character atlas.
     const atlas=document.createElement("canvas"); atlas.width=128; atlas.height=128;
     const ax=atlas.getContext("2d");
@@ -461,58 +387,16 @@
     let render;
     try { render=createRenderer(); } catch(error) { render=createFallback(); }
 
-    // Cache the small butterfly glyphs so wing motion stays inexpensive.
-    const butterflySprites=butterflies.map(b=>{
-      const sprite=document.createElement("canvas"); sprite.width=160; sprite.height=120;
-      const pen=sprite.getContext("2d"); pen.scale(2,2); pen.font='bold 3.8px "Courier New",monospace';
-      pen.textAlign="center"; pen.textBaseline="middle";
-      for(const p of b.wing) { pen.fillStyle=p.color; pen.fillText("*",40+p.x,30+p.y); }
-      pen.fillStyle="#dec076"; pen.fillText(":",40,30);
-      return sprite;
-    });
-    function drawAtmosphere(time,still) {
-      fx.clearRect(0,0,W,H);
-      if(time>2.5||still) butterflies.forEach((b,i)=>{
-        const appear=still?1:smooth((time-2.5-i*.9)/1.7); if(!appear) return;
-        const flap=still?1:.48+.52*Math.abs(Math.cos(time*4.6+i));
-        const x=b.x+(still?0:Math.sin(time*1.1+i)*10),y=b.y+(still?0:Math.cos(time*1.5+i)*7);
-        const k=920/(920-b.z*.48), px=280+x*k,py=310+(y-310)*k;
-        fx.save(); fx.globalAlpha=appear*.9; fx.translate(px,py); fx.scale(flap*b.scale,b.scale);
-        fx.drawImage(butterflySprites[i],-40,-30,80,60); fx.restore();
-      });
-      if(!still) {
-        fx.font='bold 4px "Courier New",monospace'; fx.textAlign="center"; fx.textBaseline="middle"; fx.fillStyle="#d8b875";
-        for(const d of dust) {
-          fx.globalAlpha=.13+.09*Math.sin(time*1.4+d.p);
-          fx.fillText(".",W/2+d.x+Math.sin(time*.6+d.p)*8,d.y-(time*5+d.p*9)%24);
-        }
-        fx.globalAlpha=1;
-      }
-    }
     let start=performance.now(),frameId=0,last=0;
     function draw(now) {
       if(!reduced && now-last<15) { frameId=requestAnimationFrame(draw); return; }
       last=now;
       const time=reduced?10:(now-start)/1000;
-      render(time,reduced); drawAtmosphere(time,reduced);
+      render(time,reduced);
       lightmap.style.opacity=String(.22*smooth((time-8.1)/2.3));
-      if(time>10.1) document.getElementById("caption").classList.add("ready");
       if(!reduced) frameId=requestAnimationFrame(draw);
     }
-    function replay() {
-      cancelAnimationFrame(frameId); start=performance.now(); last=0;
-      document.getElementById("caption").classList.remove("ready");
-      frameId=requestAnimationFrame(draw);
-    }
     frameId=requestAnimationFrame(draw);
-    document.getElementById("replay").addEventListener("click",replay);
-    const dialog=document.getElementById("note-dialog"),note=document.getElementById("note-text");
-    let noteIndex=0;
-    function showNote(){note.textContent=pageCopy.messages[noteIndex]||"";}
-    document.getElementById("read-note").addEventListener("click",()=>{noteIndex=0;showNote();dialog.showModal();});
-    document.getElementById("next-note").addEventListener("click",()=>{noteIndex=(noteIndex+1)%pageCopy.messages.length;showNote();});
-    document.getElementById("close-note").addEventListener("click",()=>dialog.close());
-    dialog.addEventListener("click",e=>{if(e.target===dialog) dialog.close();});
   </script>
 </body>
 </html>
