@@ -3,304 +3,308 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09090c">
-  <meta id="page-description" name="description" content="เรื่องเล็ก ๆ ที่อยากเล่าให้มอมฟัง">
-  <title>เรื่องของมอม — A little film</title>
+  <meta name="theme-color" content="#080807">
+  <title>ช่อทานตะวันให้มอม</title>
   <style>
-    :root { --night:#09090c; --cream:#f7eee2; --soft:#c7bcb2; --gold:#cba768; --rose:#d78b8d; --duration:6800ms; }
+    :root { color-scheme:dark; --gold:#e6b967; --cream:#f4e5c9; --dim:#bba887; }
     * { box-sizing:border-box; }
-    html,body { width:100%; min-height:100%; margin:0; }
-    body { overflow:hidden; background:var(--night); color:var(--cream); font-family:Tahoma,"Leelawadee UI",sans-serif; }
-    button { color:inherit; font:inherit; }
-    .movie { position:relative; width:100%; height:100svh; min-height:530px; overflow:hidden; isolation:isolate; background:radial-gradient(ellipse at 50% 46%,#27201d 0,#111014 42%,#09090c 76%); }
-    .movie::before,.movie::after { position:absolute; z-index:-1; inset:-15%; content:""; pointer-events:none; }
-    .movie::before { background:radial-gradient(ellipse at 50% 44%,rgba(166,112,69,.18),transparent 45%),radial-gradient(ellipse at 15% 85%,rgba(139,58,70,.12),transparent 36%); animation:ambient 12s ease-in-out infinite alternate; }
-    .movie::after { opacity:.19; background-image:radial-gradient(rgba(255,247,229,.6) .55px,transparent .7px); background-size:5px 5px; mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent); }
-    .vignette { position:absolute; z-index:20; inset:0; pointer-events:none; box-shadow:inset 0 0 160px 45px rgba(0,0,0,.72); }
-    .film-grain { position:absolute; z-index:19; inset:-40%; pointer-events:none; opacity:.07; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E"); animation:grain .25s steps(2) infinite; }
-    .topline { position:absolute; z-index:25; top:0; left:0; width:100%; height:2px; background:rgba(255,255,255,.06); }
-    .topline-fill { width:0; height:100%; background:linear-gradient(90deg,#8e6842,#efcf91); box-shadow:0 0 12px rgba(203,167,104,.5); }
-    .topline-fill.running { animation:run-progress var(--duration) linear forwards; }
-    .brand { position:absolute; z-index:25; top:31px; left:clamp(22px,5vw,72px); color:rgba(247,238,226,.75); font-family:Georgia,serif; font-size:11px; letter-spacing:.2em; text-transform:uppercase; }
-    .brand span { display:inline-block; margin-right:9px; color:var(--gold); font-size:15px; }
-    .counter { position:absolute; z-index:25; top:31px; right:clamp(22px,5vw,72px); color:rgba(247,238,226,.55); font-size:10px; letter-spacing:.17em; }
-    .opening { position:absolute; z-index:10; inset:0; display:grid; place-items:center; padding:70px 24px; text-align:center; transition:opacity 1.1s ease,transform 1.1s ease; }
-    .opening.leaving { opacity:0; transform:scale(1.035); pointer-events:none; }
-    .opening-inner { width:min(760px,100%); animation:opening-in 1.4s ease both; }
-    .eyebrow { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:25px; color:var(--gold); font-family:Georgia,serif; font-size:10px; letter-spacing:.34em; text-transform:uppercase; }
-    .eyebrow::before,.eyebrow::after { width:27px; height:1px; background:linear-gradient(90deg,transparent,var(--gold)); content:""; }
-    .eyebrow::after { transform:rotate(180deg); }
-    .opening h1 { margin:0; color:var(--cream); font-size:clamp(38px,7vw,74px); font-weight:400; letter-spacing:.015em; line-height:1.42; text-shadow:0 4px 36px rgba(0,0,0,.6); }
-    .opening h1 em { color:var(--gold); font-style:normal; }
-    .opening-sub { margin:22px 0 0; color:rgba(247,238,226,.6); font-size:14px; line-height:2; }
-    .start-button { display:inline-flex; align-items:center; gap:17px; margin-top:42px; padding:14px 19px; border:1px solid rgba(203,167,104,.58); background:rgba(18,16,17,.45); color:var(--cream); cursor:pointer; font-size:12px; letter-spacing:.09em; transition:background .25s,border-color .25s,transform .25s; }
-    .start-button:hover { transform:translateY(-2px); border-color:var(--gold); background:rgba(203,167,104,.13); }
-    .start-icon { display:grid; width:27px; height:27px; place-items:center; border:1px solid rgba(203,167,104,.55); border-radius:50%; color:var(--gold); font-size:12px; }
-    .start-hint { display:block; margin-top:19px; color:rgba(247,238,226,.34); font-size:9px; letter-spacing:.15em; }
-    .stage { position:absolute; z-index:8; inset:0; display:none; }
-    .stage.visible { display:block; }
-    .scene { position:absolute; inset:0; display:grid; place-items:center; padding:90px 26px 110px; opacity:0; text-align:center; transition:opacity 1.25s ease; }
-    .scene::before { position:absolute; z-index:-1; inset:-3%; background:radial-gradient(ellipse at 50% 47%,var(--scene-glow,rgba(169,116,70,.13)),transparent 50%); content:""; transform:scale(1.06); transition:transform 7s linear; }
-    .scene.active { opacity:1; }
-    .scene.active::before { transform:scale(1); }
-    .scene-copy { width:min(850px,100%); animation:scene-copy-in 1.15s .15s both; }
-    .scene-label { margin:0 0 27px; color:var(--gold); font-family:Georgia,serif; font-size:10px; letter-spacing:.33em; text-transform:uppercase; }
-    .scene-title { margin:0; color:var(--cream); font-size:clamp(33px,6vw,68px); font-weight:400; letter-spacing:.015em; line-height:1.5; text-shadow:0 4px 30px rgba(0,0,0,.5); }
-    .scene-title em { color:var(--gold); font-style:normal; }
-    .scene-message { max-width:680px; margin:24px auto 0; color:rgba(247,238,226,.76); font-size:clamp(15px,2vw,19px); line-height:2.1; }
-    .scene-rule { width:38px; height:1px; margin:30px auto 0; background:var(--gold); opacity:.72; }
-    .final-heart { margin:0 0 16px; color:#d58d91; font-size:36px; animation:heartbeat 1.8s ease-in-out infinite; }
-    .controls { position:absolute; z-index:25; right:0; bottom:33px; left:0; display:none; align-items:center; justify-content:center; gap:15px; }
-    .controls.visible { display:flex; }
-    .control-button { display:grid; width:39px; height:39px; place-items:center; border:1px solid rgba(247,238,226,.25); border-radius:50%; background:rgba(10,9,12,.5); color:rgba(247,238,226,.85); cursor:pointer; transition:border-color .2s,background .2s,color .2s; }
-    .control-button:hover { border-color:var(--gold); background:rgba(203,167,104,.13); color:var(--gold); }
-    .control-button:disabled { opacity:.3; cursor:default; }
-    .control-button:focus-visible,.start-button:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
-    .control-status { min-width:45px; color:rgba(247,238,226,.5); font-size:10px; letter-spacing:.16em; text-align:center; }
-    .curtain { position:absolute; z-index:30; inset:0; background:#050507; opacity:0; pointer-events:none; transition:opacity .8s ease; }
-    .curtain.closed { opacity:1; }
-    .ending { position:absolute; z-index:32; inset:0; display:none; place-items:center; padding:28px; background:rgba(6,6,8,.94); opacity:0; text-align:center; transition:opacity 1.4s ease; }
-    .ending.visible { display:grid; }
-    .ending.show { opacity:1; }
-    .ending-inner { width:min(680px,100%); }
-    .ending h2 { margin:0; color:var(--cream); font-size:clamp(38px,7vw,70px); font-weight:400; line-height:1.5; }
-    .ending h2 em { color:var(--gold); font-style:normal; }
-    .ending p { margin:20px 0 0; color:var(--soft); font-size:15px; line-height:2; }
-    .replay { margin-top:35px; padding:11px 18px; border:1px solid rgba(203,167,104,.55); background:transparent; color:var(--cream); cursor:pointer; font-size:11px; letter-spacing:.12em; }
-    .replay:hover { background:rgba(203,167,104,.14); }
-    .heart-rise { position:absolute; z-index:31; bottom:-30px; color:#cf8586; pointer-events:none; animation:rise 5.5s ease-out forwards; }
-    @keyframes run-progress { to { width:100%; } }
-    @keyframes opening-in { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
-    @keyframes scene-copy-in { from { opacity:0; transform:translateY(18px); filter:blur(4px); } to { opacity:1; transform:translateY(0); filter:blur(0); } }
-    @keyframes ambient { from { transform:scale(1) translate3d(-1%,0,0); } to { transform:scale(1.12) translate3d(1%,-1%,0); } }
-    @keyframes grain { 0% { transform:translate(0,0); } 25% { transform:translate(-2%,2%); } 50% { transform:translate(2%,-1%); } 75% { transform:translate(-1%,-2%); } 100% { transform:translate(1%,2%); } }
-    @keyframes heartbeat { 0%,100% { transform:scale(1); } 10% { transform:scale(1.12); } 20% { transform:scale(1); } 30% { transform:scale(1.08); } 40% { transform:scale(1); } }
-    @keyframes rise { from { opacity:0; transform:translateY(0) scale(.5) rotate(-8deg); } 14% { opacity:.8; } to { opacity:0; transform:translateY(-82vh) scale(1.25) rotate(20deg); } }
-    @media(max-width:600px) {
-      .movie { min-height:480px; }.brand,.counter { top:22px; font-size:9px; }.opening { padding:68px 23px; }.eyebrow { font-size:8px; letter-spacing:.25em; }.opening h1 { font-size:clamp(36px,10vw,54px); }.opening-sub { font-size:12px; }.start-button { margin-top:32px; }
-      .scene { padding:76px 24px 118px; }.scene-label { margin-bottom:20px; font-size:8px; letter-spacing:.27em; }.scene-message { margin-top:18px; font-size:15px; line-height:2; }.scene-rule { margin-top:24px; }.controls { bottom:23px; }
-      .vignette { box-shadow:inset 0 0 95px 22px rgba(0,0,0,.72); }
-    }
-    @media(prefers-reduced-motion:reduce) {
-      *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
-    }
+    html,body { margin:0; min-height:100%; }
+    body { background:#080807; color:var(--cream); font-family:Tahoma,"Leelawadee UI",sans-serif; }
+    button { font:inherit; color:inherit; cursor:pointer; }
+    .garden { position:relative; display:flex; min-height:100svh; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; isolation:isolate; padding:54px 20px 35px; background:radial-gradient(ellipse at 50% 39%,#171209 0,#0d0b06 30%,#080807 65%); }
+    .garden::before { position:absolute; z-index:-1; inset:0; content:""; pointer-events:none; background:radial-gradient(ellipse at 57% 35%,rgba(205,132,39,.16),transparent 36%); animation:glow 7s ease-in-out infinite alternate; }
+    .garden::after { position:absolute; z-index:3; inset:0; content:""; pointer-events:none; box-shadow:inset 0 0 100px 20px rgba(0,0,0,.7); }
+    .top { position:absolute; z-index:4; top:23px; left:0; right:0; text-align:center; color:#bfa471; font-family:Georgia,serif; font-size:10px; letter-spacing:.3em; text-transform:uppercase; }
+    .art { position:relative; width:min(96vw,590px,calc((100svh - 155px) * .8)); min-width:220px; aspect-ratio:4/5; z-index:1; }
+    canvas { display:block; width:100%; height:100%; }
+    .caption { position:relative; z-index:4; width:min(100%,560px); margin-top:4px; text-align:center; opacity:0; transform:translateY(12px); transition:opacity 1s ease,transform 1s ease; }
+    .caption.ready { opacity:1; transform:translateY(0); }
+    .caption h1 { margin:0; font-size:clamp(25px,5vw,43px); font-weight:500; line-height:1.4; color:#f4dfb5; text-shadow:0 0 28px rgba(233,170,66,.22); }
+    .caption p { margin:6px 0 0; color:#bbaa8b; font-size:13px; line-height:1.8; }
+    .actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:17px; }
+    .action { border:1px solid rgba(218,175,92,.46); border-radius:30px; padding:10px 17px; background:rgba(32,24,12,.55); color:#e4cca0; font-size:12px; transition:background .25s,border-color .25s,transform .25s; }
+    .action:hover { background:rgba(192,139,53,.17); border-color:var(--gold); transform:translateY(-2px); }
+    .action:focus-visible,.close:focus-visible { outline:2px solid var(--gold); outline-offset:4px; }
+    dialog { width:min(440px,calc(100% - 32px)); padding:0; border:1px solid #6c502b; border-radius:12px; background:#19120b; color:var(--cream); box-shadow:0 20px 90px #000; }
+    dialog::backdrop { background:rgba(0,0,0,.65); backdrop-filter:blur(4px); }
+    .note { position:relative; padding:37px 30px 28px; text-align:center; animation:note-in .4s ease both; }
+    .close { position:absolute; top:12px; right:13px; width:30px; height:30px; border:1px solid #735a33; border-radius:50%; background:transparent; }
+    .note-mark { color:var(--gold); font-size:27px; }
+    .note h2 { margin:7px 0 12px; color:var(--gold); font-weight:500; }
+    .note p { min-height:78px; margin:0 0 17px; color:#e0cdb0; font-size:15px; line-height:2; }
+    @keyframes glow { to { opacity:.62; transform:scale(1.08); } }
+    @keyframes note-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @media(max-height:620px) { .garden { padding-top:34px; padding-bottom:15px; }.top { top:10px; }.art { width:min(70vw,360px,calc((100svh - 130px) * .8)); min-width:150px; }.caption p { margin:0; }.actions { margin-top:8px; }.caption h1 { font-size:25px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
   </style>
 </head>
 <body>
-  <main class="movie" id="movie">
-    <div class="film-grain" aria-hidden="true"></div><div class="vignette" aria-hidden="true"></div>
-    <div class="topline" aria-hidden="true"><div class="topline-fill" id="progress-fill"></div></div>
-    <div class="brand"><span>♡</span><b id="brand-name">FOR MOME</b></div>
-    <div class="counter" id="counter" aria-live="polite">THE BEGINNING</div>
-
-    <section class="opening" id="opening">
-      <div class="opening-inner">
-        <div class="eyebrow" id="opening-eyebrow">A LITTLE FILM FOR MOME</div>
-        <h1 id="opening-title">มอม พร้อมยัง<br><em>เรามีอะไรจะบอก</em></h1>
-        <p class="opening-sub" id="opening-sub">ค่อย ๆ ดูนะ เราตั้งใจทำให้มอมเลย</p>
-        <button class="start-button" id="start-button" type="button"><span id="start-label">เริ่มเลย</span><span class="start-icon" aria-hidden="true">▶</span></button>
-        <span class="start-hint" id="start-hint">กดเริ่มเพื่อดูเรื่องของเรา</span>
-      </div>
-    </section>
-
-    <section class="stage" id="stage" aria-live="polite"></section>
-    <nav class="controls" id="controls" aria-label="ควบคุมฉาก">
-      <button class="control-button" id="previous" type="button" aria-label="ฉากก่อนหน้า">←</button>
-      <span class="control-status" id="control-status">01 / 05</span>
-      <button class="control-button" id="pause" type="button" aria-label="พักฉากอัตโนมัติ">Ⅱ</button>
-      <button class="control-button" id="next" type="button" aria-label="ฉากถัดไป">→</button>
-    </nav>
-    <div class="curtain" id="curtain" aria-hidden="true"></div>
-    <section class="ending" id="ending" aria-labelledby="ending-title">
-      <div class="ending-inner">
-        <div class="final-heart" aria-hidden="true">♡</div>
-        <h2 id="ending-title">รักนะ<em>มอม</em></h2>
-        <p id="ending-message">จบแล้วแหละ แต่พรุ่งนี้ก็ยังรักเหมือนเดิมนะ</p>
-        <button class="replay" id="replay" type="button">ดูอีกที ↻</button>
+  <main class="garden">
+    <div class="top" id="top-label">A SUNFLOWER FOR MOM</div>
+    <div class="art"><canvas id="bouquet" width="1120" height="1400" role="img" aria-label="ช่อดอกทานตะวันสีทองค่อย ๆ ก่อตัวจากประกายแสง"></canvas></div>
+    <section class="caption" id="caption">
+      <h1 id="caption-title">ช่อนี้ให้มอมนะ</h1>
+      <p id="caption-sub">ตั้งใจทำให้มอมโดยเฉพาะเลย</p>
+      <div class="actions">
+        <button class="action" id="read-note" type="button">♡ อ่านข้อความ</button>
+        <button class="action" id="replay" type="button">↻ ดูอีกที</button>
       </div>
     </section>
   </main>
+  <dialog id="note-dialog" aria-labelledby="note-title">
+    <div class="note">
+      <button class="close" id="close-note" type="button" aria-label="ปิดข้อความ">×</button>
+      <div class="note-mark" aria-hidden="true">♡</div>
+      <h2 id="note-title">ถึงมอม</h2>
+      <p id="note-text"></p>
+      <button class="action" id="next-note" type="button">อ่านอีกอัน →</button>
+    </div>
+  </dialog>
   <script>
-    // ✏️ แก้ข้อความทั้งเว็บได้ตรงนี้ แล้วบันทึกไฟล์ index.html
+    // ✏️ แก้ข้อความทั้งหมดได้ตรงนี้
     const pageCopy = {
       recipient: "มอม",
-      pageTitle: "เรื่องของมอม — A little film",
-      description: "เรื่องเล็ก ๆ ที่อยากเล่าให้มอมฟัง",
-      openingEyebrow: "A LITTLE FILM FOR MOME",
-      openingFirstLine: "มอม พร้อมยัง",
-      openingSecondLine: "เรามีอะไรจะบอก",
-      openingSub: "ค่อย ๆ ดูนะ เราตั้งใจทำให้มอมเลย",
-      startLabel: "เริ่มเลย",
-      startHint: "กดเริ่มเพื่อดูเรื่องของเรา",
-      introLabel: "JUST A LITTLE SOMETHING",
-      introTitle: "มอม รู้ปะ",
-      introMessage: "เราชอบมอมมากนะ อยู่ด้วยกันแล้วมีความสุขดี",
+      title: "ช่อนี้ให้มอมนะ",
+      subtitle: "ตั้งใจทำให้มอมโดยเฉพาะเลย",
       messages: [
         "มอม ขอบคุณนะที่อยู่ด้วยกัน เราชอบเวลาที่ได้คุยกับมอม ถึงจะคุยเรื่องเดิม ๆ ก็ยังสนุก",
         "บางทีเราก็ไม่รู้จะพูดยังไง แต่เราแฮปปี้มากเลยที่มีมอมอยู่ในชีวิต",
         "วันนี้ก็รักมอม พรุ่งนี้ก็รักเหมือนเดิมนะ แค่อยากบอกไว้เฉย ๆ"
-      ],
-      endingTitle: "รักนะมอม",
-      endingMessage: "จบแล้วแหละ แต่พรุ่งนี้ก็ยังรักเหมือนเดิมนะ",
-      slideDurationMs: 6800
+      ]
     };
+    document.title="ช่อทานตะวันให้"+pageCopy.recipient;
+    document.getElementById("top-label").textContent="A SUNFLOWER FOR "+pageCopy.recipient;
+    document.getElementById("caption-title").textContent=pageCopy.title;
+    document.getElementById("caption-sub").textContent=pageCopy.subtitle;
+    document.getElementById("note-title").textContent="ถึง"+pageCopy.recipient;
 
-    document.title = pageCopy.pageTitle;
-    document.getElementById("page-description").content = pageCopy.description;
-    document.getElementById("brand-name").textContent = `FOR ${pageCopy.recipient.toUpperCase()}`;
-    document.getElementById("opening-eyebrow").textContent = pageCopy.openingEyebrow;
-    document.getElementById("opening-title").innerHTML = `${pageCopy.openingFirstLine}<br><em>${pageCopy.openingSecondLine}</em>`;
-    document.getElementById("opening-sub").textContent = pageCopy.openingSub;
-    document.getElementById("start-label").textContent = pageCopy.startLabel;
-    document.getElementById("start-hint").textContent = pageCopy.startHint;
-    document.getElementById("ending-title").innerHTML = pageCopy.endingTitle.replace(pageCopy.recipient, `<em>${pageCopy.recipient}</em>`);
-    document.getElementById("ending-message").textContent = pageCopy.endingMessage;
-
-    const sceneData = [
-      { label: pageCopy.introLabel, title: pageCopy.introTitle, message: pageCopy.introMessage },
-      ...pageCopy.messages.map((message, index) => ({ label: `A LITTLE NOTE · 0${index + 1}`, title: pageCopy.recipient, message })),
-      { label: "THE END", title: pageCopy.endingTitle, message: pageCopy.endingMessage, finale: true }
+    const W=560,H=700,S=2, canvas=document.getElementById("bouquet"), ctx=canvas.getContext("2d");
+    const points=[], butterflies=[];
+    let seed=71931;
+    function random() { seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; }
+    const range=(a,b)=>a+(b-a)*random();
+    const clamp=x=>Math.max(0,Math.min(1,x));
+    const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
+    const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+    const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const unit=a=>mul(a,1/(Math.hypot(...a)||1));
+    const glyphs=".,:;*oO#%@";
+    function point(x,y,z,r,g,b,brightness=1) {
+      const light=clamp(brightness*range(.78,1.16));
+      const col=[r,g,b].map(v=>Math.round(Math.min(255,v*light)));
+      const level=(col[0]*.24+col[1]*.65+col[2]*.11)/255;
+      if(level<.025) return;
+      const theta=random()*Math.PI*2, pole=range(-1,1), ring=Math.sqrt(1-pole*pole);
+      points.push({x,y,z,color:"rgb("+col.join(",")+")",
+        glyph:glyphs[Math.min(glyphs.length-1,Math.floor(level*glyphs.length))],
+        delay:Math.max(0,(630-y)/630)*3.7+range(0,.7),
+        sx:x*.2+range(-150,150),sy:range(620,760),sz:range(-90,90),sway:range(-45,45),
+        ox:160*ring*Math.cos(theta),oy:230+122*pole,oz:68*ring*Math.sin(theta)});
+    }
+    function surfacePoint(p,c,l=1) { point(p[0],p[1],p[2],c[0],c[1],c[2],l); }
+    const green=[72,112,49], leafGreen=[75,123,65], gold=[245,192,58], amber=[201,144,44];
+    const flowers=[
+      [-78,157,8,52],[0,125,15,48],[82,159,3,52],
+      [-130,239,4,49],[130,239,3,49],[-73,308,26,51],
+      [73,307,30,51],[0,224,88,69]
     ];
-    const stage = document.getElementById("stage");
-    const opening = document.getElementById("opening");
-    const curtain = document.getElementById("curtain");
-    const controls = document.getElementById("controls");
-    const progress = document.getElementById("progress-fill");
-    const counter = document.getElementById("counter");
-    const status = document.getElementById("control-status");
-    const pauseButton = document.getElementById("pause");
-    const ending = document.getElementById("ending");
-    let currentScene = 0;
-    let sceneTimer;
-    let transitioning = false;
-    let paused = false;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function makeScene(data, index) {
-      const scene = document.createElement("article");
-      scene.className = `scene${index === 0 ? " active" : ""}`;
-      scene.style.setProperty("--scene-glow", index % 2 ? "rgba(119,72,77,.17)" : "rgba(169,116,70,.13)");
-      const copy = document.createElement("div");
-      copy.className = "scene-copy";
-      const label = document.createElement("p");
-      label.className = "scene-label";
-      label.textContent = data.label;
-      const title = document.createElement("h2");
-      title.className = "scene-title";
-      title.textContent = data.title;
-      const message = document.createElement("p");
-      message.className = "scene-message";
-      message.textContent = data.message;
-      const rule = document.createElement("div");
-      rule.className = "scene-rule";
-      copy.append(label, title, message, rule);
-      scene.append(copy);
-      return scene;
-    }
-    sceneData.forEach((data, index) => stage.append(makeScene(data, index)));
-    const scenes = [...stage.querySelectorAll(".scene")];
-    document.getElementById("control-status").textContent = `01 / ${String(scenes.length).padStart(2,"0")}`;
-
-    function startProgress() {
-      clearTimeout(sceneTimer);
-      progress.classList.remove("running");
-      progress.style.width = "0";
-      if (paused || reducedMotion) return;
-      if (currentScene === scenes.length - 1) {
-        sceneTimer = window.setTimeout(revealEnding, pageCopy.slideDurationMs);
-        return;
+    function stem(end) {
+      const [ex,ey,ez]=end;
+      for(let i=0;i<95;i++) {
+        const t=i/94, x=ex*t+Math.sin(Math.PI*t)*ex*.18, y=493+(ey-493)*t, z=ez*t;
+        for(let j=0;j<3;j++) surfacePoint([x+range(-2,2),y+range(-1,1),z+range(-2,2)],green,.47+random()*.32);
       }
-      progress.style.setProperty("--duration", `${pageCopy.slideDurationMs}ms`);
-      void progress.offsetWidth;
-      progress.classList.add("running");
-      sceneTimer = window.setTimeout(() => changeScene(currentScene + 1), pageCopy.slideDurationMs);
     }
-    function updateControls() {
-      const current = String(currentScene + 1).padStart(2,"0");
-      status.textContent = `${current} / ${String(scenes.length).padStart(2,"0")}`;
-      counter.textContent = currentScene === 0 ? "THE BEGINNING" : currentScene === scenes.length - 1 ? "THE END" : `CHAPTER ${current}`;
-      document.getElementById("previous").disabled = currentScene === 0;
-      pauseButton.textContent = paused ? "▶" : "Ⅱ";
-      pauseButton.setAttribute("aria-label", paused ? "เล่นฉากอัตโนมัติ" : "พักฉากอัตโนมัติ");
+    function leaf(cx,cy,cz,angle,length,width) {
+      const dx=Math.cos(angle),dy=Math.sin(angle);
+      for(let i=1;i<23;i++) {
+        const t=i/23, w=width*Math.sin(Math.PI*t)**.8;
+        for(let j=-3;j<=3;j++) {
+          const u=j/3, x=cx+dx*length*t-dy*w*u, y=cy+dy*length*t+dx*w*u;
+          const z=cz+Math.sin(Math.PI*t)*6*(1-u*u);
+          surfacePoint([x,y,z],leafGreen,(.46+.35*(1-Math.abs(u)))*(.8+.2*Math.cos(t*34)));
+        }
+      }
     }
-    function revealEnding() {
-      clearTimeout(sceneTimer);
-      controls.classList.remove("visible");
-      progress.classList.remove("running");
-      ending.classList.add("visible");
-      requestAnimationFrame(() => ending.classList.add("show"));
-      for (let i = 0; i < 12; i += 1) window.setTimeout(() => makeRisingHeart(), i * 230);
+    function bloom(cx,cy,cz,r) {
+      const normal=unit([cx*.0021,(cy-235)*.0021,1]);
+      const e1=unit([normal[2],0,-normal[0]]), e2=unit(cross(normal,e1));
+      const local=(x,y,z)=>add(add(add([cx,cy,cz],e1,x),e2,y),normal,z);
+      for(let layer=0;layer<2;layer++) {
+        const count=layer ? 22 : 42, length=r*(layer ? .73 : 1);
+        for(let k=0;k<count;k++) {
+          const theta=(k+(layer ? .48 : 0))*Math.PI*2/count+range(-.035,.035);
+          const ct=Math.cos(theta),st=Math.sin(theta), L=length*range(.91,1.07);
+          for(let i=1;i<=23;i++) {
+            const t=i/23, d=r*.24+t*(L-r*.24), w=r*(layer ? .047 : .06)*Math.sin(Math.PI*t)**.72;
+            for(let j=0;j<3;j++) {
+              const u=j-1, side=w*u+Math.sin(t*Math.PI)*r*.025;
+              const x=ct*d-st*side,y=st*d+ct*side;
+              const z=r*(.16*Math.sin(Math.PI*t)-.08*t*t)+2*(1-u*u)+(layer?3:0);
+              const light=(.65+.35*Math.sin(Math.PI*t))*(.76+.24*(1-Math.abs(u))) * (layer?1:.91);
+              surfacePoint(local(x,y,z),layer?amber:gold,light);
+            }
+          }
+        }
+      }
+      const core=r*.34, n=Math.round(r*11), phi=Math.PI*(3-Math.sqrt(5));
+      for(let i=0;i<n;i++) {
+        const d=core*Math.sqrt((i+.5)/n), t=i*phi;
+        const x=d*Math.cos(t),y=d*Math.sin(t),z=7+core*.31*Math.sqrt(1-(d/core)**2);
+        const c=i%5===0?[174,112,36]:[117,62,23];
+        surfacePoint(local(x,y,z),c,range(.58,.98));
+      }
     }
-    function changeScene(next) {
-      if (transitioning) return;
-      if (next >= scenes.length) { revealEnding(); return; }
-      if (next < 0) return;
-      transitioning = true;
-      clearTimeout(sceneTimer);
-      progress.classList.remove("running");
-      curtain.classList.add("closed");
-      window.setTimeout(() => {
-        scenes[currentScene].classList.remove("active");
-        currentScene = next;
-        scenes[currentScene].classList.add("active");
-        updateControls();
-        startProgress();
-        window.setTimeout(() => {
-          curtain.classList.remove("closed");
-          transitioning = false;
-        }, reducedMotion ? 0 : 160);
-      }, reducedMotion ? 0 : 600);
+    flowers.forEach(f=>stem(f));
+    for(let i=0;i<46;i++) {
+      const a=range(-Math.PI,0), y=range(310,410), x=range(-105,105);
+      leaf(x,y,range(-50,28),a,range(26,58),range(5,11));
     }
-    function makeRisingHeart() {
-      const heart = document.createElement("span");
-      heart.className = "heart-rise";
-      heart.textContent = Math.random() > .35 ? "♡" : "♥";
-      heart.style.left = `${8 + Math.random() * 84}vw`;
-      heart.style.fontSize = `${14 + Math.random() * 17}px`;
-      heart.style.animationDuration = `${4.2 + Math.random() * 2.2}s`;
-      document.getElementById("movie").append(heart);
-      window.setTimeout(() => heart.remove(), 6800);
+    // Foliage follows the outside of the rounded bouquet.
+    for(let i=0;i<58;i++) {
+      const a=range(0,Math.PI*2), x=Math.cos(a)*range(120,151), y=237+Math.sin(a)*range(101,130);
+      leaf(x,y,range(-48,12),a+range(-.7,.7),range(14,31),range(3.5,7.5));
     }
-    function beginMovie() {
-      opening.classList.add("leaving");
-      window.setTimeout(() => {
-        opening.hidden = true;
-        stage.classList.add("visible");
-        controls.classList.add("visible");
-        currentScene = 0;
-        paused = false;
-        updateControls();
-        startProgress();
-      }, reducedMotion ? 0 : 800);
+    // Wrapped bouquet, curved around its depth.
+    for(let i=0;i<22000;i++) {
+      const t=random(), angle=range(0,Math.PI*2), radius=18+151*Math.pow(1-t,.87);
+      const fold=1+.045*Math.sin(angle*11+t*8);
+      const x=Math.cos(angle)*radius*fold, y=302+182*t+Math.sin(angle)*13*(1-t);
+      const z=Math.sin(angle)*radius*.46*fold;
+      const light=(.69+.24*Math.cos(angle-1.9)+.13*Math.sin(angle*17+t*7))*(.82+.18*random());
+      surfacePoint([x,y,z],[173,135,77],light);
     }
-
-    document.getElementById("start-button").addEventListener("click", beginMovie);
-    document.getElementById("next").addEventListener("click", () => changeScene(currentScene + 1));
-    document.getElementById("previous").addEventListener("click", () => changeScene(currentScene - 1));
-    pauseButton.addEventListener("click", () => {
-      paused = !paused;
-      if (paused) { clearTimeout(sceneTimer); progress.style.animationPlayState = "paused"; }
-      else { progress.style.animationPlayState = "running"; startProgress(); }
-      updateControls();
-    });
-    document.getElementById("replay").addEventListener("click", () => {
-      ending.classList.remove("show");
-      window.setTimeout(() => {
-        ending.classList.remove("visible");
-        scenes.forEach((scene, index) => scene.classList.toggle("active", index === 0));
-        currentScene = 0;
-        paused = false;
-        stage.classList.add("visible");
-        controls.classList.add("visible");
-        updateControls();
-        startProgress();
-      }, reducedMotion ? 0 : 450);
-    });
-    document.addEventListener("keydown", (event) => {
-      if (!stage.classList.contains("visible") || ending.classList.contains("show")) return;
-      if (event.key === "ArrowRight" || event.key === " ") { event.preventDefault(); changeScene(currentScene + 1); }
-      if (event.key === "ArrowLeft") changeScene(currentScene - 1);
-    });
+    for(let i=0;i<7300;i++) {
+      const t=random(), a=range(0,Math.PI*2), rad=(17+34*t)*(1+.14*Math.sin(a*9));
+      surfacePoint([Math.cos(a)*rad,483+150*t,Math.sin(a)*rad*.46],[175,133,75],
+        .68+.23*Math.cos(a-1.7)+.12*Math.sin(a*13));
+    }
+    // Ribbon loops and loose ends.
+    for(const side of [-1,1]) {
+      for(let i=0;i<1900;i++) {
+        const t=random()*Math.PI*2,u=range(-1,1), x=side*(38-37*Math.cos(t));
+        const y=484+15*Math.sin(t)+u*5, z=27+9*Math.sin(t)+u*2;
+        surfacePoint([x,y,z],[209,145,64],.7+.25*Math.cos(t)+.11*random());
+      }
+      for(let i=0;i<1000;i++) {
+        const t=random(),u=range(-1,1);
+        surfacePoint([side*(10+24*t)+u*(4+4*t),488+102*t,31+Math.sin(t*4)*8+u*2],
+          [196,136,59],.65+.22*Math.sin(t*5)+.1*random());
+      }
+    }
+    flowers.forEach(f=>bloom(...f));
+    // Small pale filler flowers between the larger heads.
+    for(let i=0;i<65;i++) {
+      const x=range(-155,155),y=range(170,360),z=range(-30,42);
+      if(flowers.some(f=>Math.hypot(x-f[0],y-f[1])<f[3]*.83)) continue;
+      for(let j=0;j<12;j++) surfacePoint([x+range(-5,5),y+range(-5,5),z+range(-3,3)],[217,208,158],range(.55,.9));
+    }
+    points.sort((a,b)=>a.z-b.z);
+    function butterfly(x,y,z,scale) {
+      const wing=[];
+      for(const side of [-1,1]) for(let lobe=0;lobe<2;lobe++) {
+        for(let i=1;i<=18;i++) for(let j=-5;j<=5;j++) {
+          const t=i/18,u=j/5, len=lobe?17:27, w=(lobe?6:9)*Math.sin(Math.PI*t)**.7;
+          const px=side*(3+len*t), py=(lobe?1:-2)+(lobe?11:-20)*t+u*w;
+          const edge=Math.abs(u)>.78 || t>.93;
+          wing.push({x:px,y:py,color:edge?"#cba751":((i+j)%4===0?"#6ca399":"#347e72")});
+        }
+      }
+      butterflies.push({x,y,z,scale,wing});
+    }
+    butterfly(112,90,45,1); butterfly(-146,143,35,.65);
+    const dust=Array.from({length:55},()=>({x:range(-235,235),y:range(40,580),p:random()*6.28}));
+    const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const font='bold 3.8px "Courier New",monospace';
+    function project(x,y,z,angle) {
+      const ca=Math.cos(angle),sa=Math.sin(angle), xx=x*ca+z*sa, zz=z*ca-x*sa;
+      const k=920/(920-zz*.48);
+      return [W/2+xx*k,310+(y-310)*k,k];
+    }
+    function renderPoints(target,time,formed) {
+      target.font=font; target.textAlign="center"; target.textBaseline="middle";
+      const angle=formed?0:Math.sin(time*.6)*.13;
+      let previous="";
+      for(const p of points) {
+        let x=p.x,y=p.y,z=p.z,t=1;
+        if(!formed && p.y<355) {
+          // Gather into a sphere, then unfold into the flower heads.
+          const gather=smooth((time-.35-p.delay*.18)/3);
+          const bloom=smooth((time-4.3-p.delay*.13)/2.6);
+          if(gather<=0) continue;
+          x=(p.sx+(p.ox-p.sx)*gather)*(1-bloom)+p.x*bloom;
+          y=(p.sy+(p.oy-p.sy)*gather)*(1-bloom)+p.y*bloom;
+          z=(p.sz+(p.oz-p.sz)*gather)*(1-bloom)+p.z*bloom;
+          t=gather;
+        } else if(!formed) {
+          t=smooth((time-p.delay)/2.7);
+          if(t<=0) continue;
+          x=p.sx+(p.x-p.sx)*t+Math.sin(t*Math.PI)*p.sway;
+          y=p.sy+(p.y-p.sy)*t;
+          z=p.sz+(p.z-p.sz)*t;
+        }
+        const q=project(x,y,z,angle);
+        if(q[0]<0||q[0]>W||q[1]<0||q[1]>H) continue;
+        if(p.color!==previous) {target.fillStyle=p.color;previous=p.color;}
+        target.globalAlpha=formed?1:Math.min(1,t*2);
+        target.fillText(p.glyph,q[0],q[1]);
+      }
+      target.globalAlpha=1;
+    }
+    const cached=document.createElement("canvas"); cached.width=W*S; cached.height=H*S;
+    const cacheCtx=cached.getContext("2d"); cacheCtx.scale(S,S);
+    renderPoints(cacheCtx,10,true);
+    function drawButterflies(time) {
+      ctx.font='bold 4px "Courier New",monospace'; ctx.textAlign="center"; ctx.textBaseline="middle";
+      butterflies.forEach((b,i)=>{
+        const appear=smooth((time-2.5-i*.9)/1.7); if(!appear) return;
+        const flap=.48+.52*Math.abs(Math.cos(time*5+i)), x=b.x+Math.sin(time*1.2+i)*13;
+        const y=b.y+Math.cos(time*1.6+i)*8;
+        const q=project(x,y,b.z,0);
+        ctx.globalAlpha=appear*.9;
+        for(const p of b.wing) {
+          ctx.fillStyle=p.color;
+          ctx.fillText("*",q[0]+p.x*flap*b.scale,q[1]+p.y*b.scale);
+        }
+        ctx.fillStyle="#dec076"; ctx.fillText(":",q[0],q[1]);
+      });
+      ctx.globalAlpha=1;
+    }
+    let start=performance.now(),frameId=0,last=0;
+    function draw(now) {
+      if(!reduced && now-last<48) {frameId=requestAnimationFrame(draw);return;}
+      last=now;
+      const time=reduced?10:(now-start)/1000;
+      ctx.setTransform(S,0,0,S,0,0);ctx.clearRect(0,0,W,H);
+      if(time>=7.9) ctx.drawImage(cached,0,0,W,H);
+      else renderPoints(ctx,time,false);
+      if(time>2.5) drawButterflies(time);
+      if(!reduced) {
+        ctx.font='bold 4px "Courier New",monospace';ctx.textAlign="center";
+        for(const d of dust) {
+          ctx.globalAlpha=.13+.1*Math.sin(time*1.4+d.p);ctx.fillStyle="#d8b875";
+          ctx.fillText(".",W/2+d.x+Math.sin(time*.6+d.p)*8,d.y-(time*5+d.p*9)%24);
+        }
+        ctx.globalAlpha=1;
+      }
+      if(time>7.9) document.getElementById("caption").classList.add("ready");
+      if(!reduced) frameId=requestAnimationFrame(draw);
+    }
+    function replay() {
+      cancelAnimationFrame(frameId);start=performance.now();last=0;
+      document.getElementById("caption").classList.remove("ready");
+      frameId=requestAnimationFrame(draw);
+    }
+    frameId=requestAnimationFrame(draw);
+    document.getElementById("replay").addEventListener("click",replay);
+    const dialog=document.getElementById("note-dialog"),note=document.getElementById("note-text");
+    let noteIndex=0;
+    function showNote(){note.textContent=pageCopy.messages[noteIndex]||"";}
+    document.getElementById("read-note").addEventListener("click",()=>{noteIndex=0;showNote();dialog.showModal();});
+    document.getElementById("next-note").addEventListener("click",()=>{noteIndex=(noteIndex+1)%pageCopy.messages.length;showNote();});
+    document.getElementById("close-note").addEventListener("click",()=>dialog.close());
+    dialog.addEventListener("click",e=>{if(e.target===dialog) dialog.close();});
   </script>
 </body>
 </html>
