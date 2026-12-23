@@ -9,10 +9,15 @@
     * { box-sizing:border-box; }
     html,body { margin:0; min-height:100%; }
     body { background:#080807; }
-    .garden { min-height:100svh; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at 50% 42%,#171209 0,#0d0b06 30%,#080807 67%); }
-    .art { position:relative; width:min(100vw,740px,calc(100svh * .8)); aspect-ratio:4/5; }
+    .garden { min-height:100svh; display:grid; place-items:center; overflow:hidden; isolation:isolate; position:relative; background:radial-gradient(ellipse at 50% 39%,#171209 0,#0d0b06 30%,#080807 65%); }
+    .garden::before { position:absolute; z-index:-1; inset:0; content:""; pointer-events:none; background:radial-gradient(ellipse at 57% 35%,rgba(205,132,39,.16),transparent 36%); animation:glow 7s ease-in-out infinite alternate; }
+    .garden::after { position:absolute; z-index:3; inset:0; content:""; pointer-events:none; box-shadow:inset 0 0 100px 20px rgba(0,0,0,.7); }
+    .art { position:relative; width:min(100vw,620px,calc(100svh * .8)); aspect-ratio:4/5; z-index:1; }
     canvas { position:absolute; inset:0; display:block; width:100%; height:100%; }
     #lightmap { opacity:0; filter:blur(.7px); pointer-events:none; }
+    #atmosphere { pointer-events:none; }
+    @keyframes glow { to { opacity:.62; transform:scale(1.08); } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; } }
   </style>
 </head>
 <body>
@@ -20,11 +25,12 @@
     <div class="art">
       <canvas id="lightmap" width="1120" height="1400" aria-hidden="true"></canvas>
       <canvas id="bouquet" width="1120" height="1400" role="img" aria-label="ช่อดอกทานตะวันสีทอง"></canvas>
+      <canvas id="atmosphere" width="1120" height="1400" aria-hidden="true"></canvas>
     </div>
   </main>
   <script>
     const W=560,H=700,S=2, canvas=document.getElementById("bouquet");
-    const points=[];
+    const points=[], butterflies=[];
     let seed=71931;
     function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
     const range=(a,b)=>a+(b-a)*random();
@@ -220,7 +226,24 @@
         ox:160*ring*Math.cos(theta),oy:230+122*pole,oz:68*ring*Math.sin(theta)});
     }
     points.sort((a,b)=>a.z-b.z);
+    function butterfly(x,y,z,scale) {
+      const wing=[];
+      for(const side of [-1,1]) for(let lobe=0;lobe<2;lobe++) {
+        for(let i=1;i<=18;i++) for(let j=-5;j<=5;j++) {
+          const t=i/18,u=j/5,len=lobe?17:27,w=(lobe?6:9)*Math.sin(Math.PI*t)**.7;
+          const px=side*(3+len*t),py=(lobe?1:-2)+(lobe?11:-20)*t+u*w;
+          const edge=Math.abs(u)>.78||t>.93;
+          wing.push({x:px,y:py,color:edge?"#cba751":((i+j)%4===0?"#6ca399":"#347e72")});
+        }
+      }
+      butterflies.push({x,y,z,scale,wing});
+    }
+    butterfly(112,90,45,1);butterfly(-146,143,35,.65);
+    const dust=Array.from({length:55},()=>({x:range(-235,235),y:range(40,580),p:random()*6.28}));
     const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const effectCanvas=document.getElementById("atmosphere");
+    const fx=effectCanvas.getContext("2d");
+    fx.scale(S,S);
     // Each visible mark comes from a small monospace character atlas.
     const atlas=document.createElement("canvas"); atlas.width=128; atlas.height=128;
     const ax=atlas.getContext("2d");
@@ -387,12 +410,40 @@
     let render;
     try { render=createRenderer(); } catch(error) { render=createFallback(); }
 
+    // Cache the small butterfly glyphs so wing motion stays inexpensive.
+    const butterflySprites=butterflies.map(b=>{
+      const sprite=document.createElement("canvas"); sprite.width=160; sprite.height=120;
+      const pen=sprite.getContext("2d"); pen.scale(2,2); pen.font='bold 3.8px "Courier New",monospace';
+      pen.textAlign="center"; pen.textBaseline="middle";
+      for(const p of b.wing) { pen.fillStyle=p.color; pen.fillText("*",40+p.x,30+p.y); }
+      pen.fillStyle="#dec076"; pen.fillText(":",40,30);
+      return sprite;
+    });
+    function drawAtmosphere(time,still) {
+      fx.clearRect(0,0,W,H);
+      if(time>2.5||still) butterflies.forEach((b,i)=>{
+        const appear=still?1:smooth((time-2.5-i*.9)/1.7); if(!appear) return;
+        const flap=still?1:.48+.52*Math.abs(Math.cos(time*4.6+i));
+        const x=b.x+(still?0:Math.sin(time*1.1+i)*10),y=b.y+(still?0:Math.cos(time*1.5+i)*7);
+        const k=920/(920-b.z*.48), px=280+x*k,py=310+(y-310)*k;
+        fx.save(); fx.globalAlpha=appear*.9; fx.translate(px,py); fx.scale(flap*b.scale,b.scale);
+        fx.drawImage(butterflySprites[i],-40,-30,80,60); fx.restore();
+      });
+      if(!still) {
+        fx.font='bold 4px "Courier New",monospace'; fx.textAlign="center"; fx.textBaseline="middle"; fx.fillStyle="#d8b875";
+        for(const d of dust) {
+          fx.globalAlpha=.13+.09*Math.sin(time*1.4+d.p);
+          fx.fillText(".",W/2+d.x+Math.sin(time*.6+d.p)*8,d.y-(time*5+d.p*9)%24);
+        }
+        fx.globalAlpha=1;
+      }
+    }
     let start=performance.now(),frameId=0,last=0;
     function draw(now) {
       if(!reduced && now-last<15) { frameId=requestAnimationFrame(draw); return; }
       last=now;
       const time=reduced?10:(now-start)/1000;
-      render(time,reduced);
+      render(time,reduced); drawAtmosphere(time,reduced);
       lightmap.style.opacity=String(.22*smooth((time-8.1)/2.3));
       if(!reduced) frameId=requestAnimationFrame(draw);
     }
@@ -400,4 +451,6 @@
   </script>
 </body>
 </html>
+
+
 
