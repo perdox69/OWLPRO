@@ -14,6 +14,7 @@ button,input,textarea{font:inherit}
 button{cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 28%,#53275270,transparent 48%),radial-gradient(ellipse at 85% 75%,#12475980,transparent 43%),radial-gradient(ellipse at 55% 5%,#32245888,transparent 40%)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#ff9bdb20,transparent 32%),radial-gradient(ellipse at 50% 90%,#0b0926a0,transparent 60%)}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden}
 .scene{grid-area:1/1;width:100%;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 22px;transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);position:relative}
@@ -37,8 +38,8 @@ h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,9vw,112px);lin
 .frame{position:relative;width:min(76vw,400px);aspect-ratio:4/5;padding:8px;border:1px solid #e4b6ff80;border-radius:22px;background:linear-gradient(135deg,#fda5d7,#bd9dff 45%,#80e9df);box-shadow:0 0 45px #bc74da35,0 18px 60px #0006;overflow:hidden}
 .frame-inner{position:relative;width:100%;height:100%;border-radius:15px;overflow:hidden;background:#281b46}
 #frame-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.slide{position:absolute;inset:0;opacity:0;transform:scale(1.07) translateX(12px);transition:opacity .85s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);display:grid;place-items:center}
-.slide.active{opacity:1;transform:scale(1) translateX(0)}
+.slide{position:absolute;inset:0;opacity:0;transform:perspective(900px) rotateY(14deg) scale(1.07) translateX(12px);transition:opacity .85s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);display:grid;place-items:center}
+.slide.active{opacity:1;transform:perspective(900px) rotateY(0) scale(1) translateX(0)}
 .slide img,.slide canvas{width:100%;height:100%;object-fit:cover}
 .slide canvas{position:absolute;inset:0}
 .slide-index{position:absolute;bottom:13px;left:13px;background:#1b102ab0;border:1px solid #fff4;border-radius:30px;padding:5px 10px;font-size:11px;letter-spacing:.12em}
@@ -166,7 +167,11 @@ function explode(x,y,size,kind,color,at){
   const sparks=[];
   for(let i=0;i<145;i++){
     const a=i/145*Math.PI*2,xy=shape(kind,a),spread=rand(.88,1.06);
-    const depth=rand(-.45,.45);
+    let depth=rand(-.45,.45);
+    if(kind===0){
+      const z=1-2*(i+.5)/145,rad=Math.sqrt(1-z*z),angle=i*2.399963;
+      xy[0]=rad*Math.cos(angle);xy[1]=rad*Math.sin(angle);depth=z;
+    }
     sparks.push({dx:xy[0]*size*spread,dy:xy[1]*size*spread,
       dz:depth*size,delay:rand(0,.22),phase:rand(0,6.28),life:rand(1.8,2.8),g:glyphs[Math.floor(rand(0,glyphs.length))]});
   }
@@ -182,7 +187,7 @@ const schedule=[
 ];
 function tickSky(dt){
   elapsed+=dt;
-  while(cycle<schedule.length && elapsed>=schedule[cycle][0]){
+  while(cycle<schedule.length && elapsed>=schedule[cycle][0]-.65){
     const [at,x,y,r,k,c]=schedule[cycle++];
     explode(x,y,r*Math.min(width,height),k,palette[c],at);
   }
@@ -201,10 +206,19 @@ function drawSky(time){
     ctx.font=s.s+'px monospace';ctx.fillText(s.g,s.x*width,s.y*height);
   }
   ctx.globalCompositeOperation="lighter";
+  if(stage==="intro")drawLightRays(reduced?8:elapsed);
   for(let i=stage==="intro"?bursts.length-1:-1;i>=0;i--){
     const b=bursts[i],age=elapsed-b.at;
     if(age>3){bursts.splice(i,1);continue}
-    if(age<0)continue;
+    if(age<0){
+      const t=clamp((age+.65)/.65),x=b.x*width,y=height*(1-t)+b.y*height*t;
+      ctx.fillStyle=b.color;ctx.font="bold 11px monospace";
+      for(let j=0;j<20;j++){
+        ctx.globalAlpha=t*(1-j/20)*.8;
+        ctx.fillText(glyphs[j%glyphs.length],x+Math.sin(j*1.7)*j*.18,y+j*3.5);
+      }
+      continue;
+    }
     const t=clamp(age/2.8),expand=1-Math.pow(1-t,2.3);
     const x=b.x*width,y=b.y*height;
     if(age<.24){
@@ -255,6 +269,30 @@ const sculpture=[];
       });
     }
   }
+  // Nested contours give the heart a rounded, luminous surface.
+  const contour=a=>[Math.pow(Math.sin(a),3),-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17];
+  for(let layer=1;layer<=11;layer++){
+    const r=layer/12;
+    for(let i=0;i<115;i++){
+      const a=(i+layer*.37)/115*Math.PI*2,[x,y]=contour(a);
+      const z=.31*Math.sqrt(1-r*r)*Math.cos(a*.15);
+      sculpture.push({x:x*r,y:y*r,z,nx:x*r,ny:y*r,nz:Math.sqrt(1-r*r),
+        tint:layer%4===0?2:layer%3===0?1:0,delay:rand(.3,2.6),
+        sx:rand(-2.3,2.3),sy:rand(1.6,3),sz:rand(-2,2),
+        phase:rand(0,6.28),glyph:glyphs[Math.floor(rand(0,glyphs.length))]});
+    }
+  }
+  // Inclined rings wrap around the sculpture in three dimensions.
+  for(let ring=0;ring<2;ring++){
+    for(let i=0;i<320;i++){
+      const a=i/320*Math.PI*2,r=1.38+ring*.16;
+      const x=r*Math.cos(a),z=r*Math.sin(a)*.64;
+      const y=.24*Math.sin(a)+(ring?-.28:.25)+x*(ring ? .27 : -.27);
+      sculpture.push({x,y,z,nx:Math.cos(a),ny:0,nz:Math.sin(a),tint:ring?3:2,
+        delay:1+i/320*1.5,sx:rand(-2,2),sy:rand(1.5,2.7),sz:rand(-2,2),
+        phase:a,glyph:glyphs[i%glyphs.length]});
+    }
+  }
   // Small faceted stars travel into place around the heart.
   const vertices=[[1,0,0],[-1,0,0],[0,1.5,0],[0,-1.5,0],[0,0,1],[0,0,-1]];
   const edges=[[0,2],[2,1],[1,3],[3,0],[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,5],[3,5]];
@@ -268,9 +306,26 @@ const sculpture=[];
     }
   }
 }
+function drawLightRays(time){
+  const x=width*.5,y=height*.43,r=Math.min(width,height)*.38;
+  const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+  glow.addColorStop(0,"#f6a3ff38");glow.addColorStop(.4,"#a580ff16");glow.addColorStop(1,"#b380ff00");
+  ctx.globalAlpha=clamp(time/2)*.8;ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,r*2,r*2);
+  ctx.font="9px monospace";ctx.textAlign="center";
+  for(let i=0;i<38;i++){
+    const a=i/38*Math.PI*2+time*.025;
+    for(let j=0;j<15;j++){
+      const d=r*(.48+j*.038),fade=(1-j/15)*clamp(time/2);
+      ctx.globalAlpha=.18*fade*(.65+.35*Math.sin(time*2+i));
+      ctx.fillStyle=palette[i%5];
+      ctx.fillText(glyphs[(i+j)%glyphs.length],x+Math.cos(a)*d,y+Math.sin(a)*d*.66);
+    }
+  }
+  ctx.globalAlpha=1;
+}
 function drawSculpture(time){
-  const scale=Math.min(width*.22,height*.19,210);
-  const cx=width*.5,cy=height*.39;
+  const scale=Math.min(width*.27,height*.22,245);
+  const cx=width*.5,cy=height*.37;
   const ay=.48*Math.sin(time*.65),ax=.13*Math.cos(time*.48);
   const ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);
   const projected=[];
