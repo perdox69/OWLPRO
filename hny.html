@@ -353,25 +353,53 @@ const measure=document.createElement("canvas").getContext("2d");
 measure.font='600 100px "Segoe UI",Tahoma,Arial,sans-serif';
 const wordSize=.039;
 const widths=wishes.map(s=>measure.measureText(s).width/100*wordSize);
+for(let layer=0;layer<2;layer++){
+  const r=.93-layer*.055,curve=outline.map(([x,y])=>[x*r,y*r]),length=[0];let total=0;
+  for(let i=1;i<curve.length;i++){
+    total+=Math.hypot(curve[i][0]-curve[i-1][0],curve[i][1]-curve[i-1][1]);length.push(total);
+  }
+  function along(d){
+    d=((d%total)+total)%total;
+    let lo=0,hi=curve.length-1;
+    while(hi-lo>1){const m=(lo+hi)>>1;if(length[m]<d)lo=m;else hi=m}
+    const f=(d-length[lo])/(length[hi]-length[lo]||1);
+    return [curve[lo][0]+(curve[hi][0]-curve[lo][0])*f,curve[lo][1]+(curve[hi][1]-curve[lo][1])*f];
+  }
+  let cursor=total*((layer%3)/3)/Math.max(3,Math.floor(total/.33)),n=0,used=0;
+  while(used<total-.05){
+    const w=(layer*5+n*7)%wishes.length,span=widths[w];
+    if(used+span>total)break;
+    const d=cursor+span*.5,p=along(d),a=along(d-.006),b=along(d+.006);
+    let tx=b[0]-a[0],ty=b[1]-a[1],len=Math.hypot(tx,ty)||1;tx/=len;ty/=len;
+    const reverse=tx<0;
+    if(reverse){tx=-tx;ty=-ty}
+    for(const side of [1,-1]){
+      const round=Math.sqrt(Math.max(.04,1-p[0]*p[0]-p[1]*p[1]*.65));
+      wordPoints.push({x:p[0],y:p[1],z:side*.30*round,nx:p[0]*.35,ny:p[1]*.2,nz:side*round,
+        tx,ty,side,span,at:along,start:cursor,reverse,
+        text:wishes[w],color:palette[(layer+n)%5]});
+    }
+    cursor+=span+.022;used+=span+.022;n++;
+  }
+}
+// Horizontal lettering fills the middle, where the curved borders converge.
 for(const side of [1,-1])for(let row=0;row<46;row++){
-  const y=-.91+row*.041,cross=[];
-  for(let j=1;j<outline.length;j++){
-    const a=outline[j-1],b=outline[j];
-    if((a[1]>y)!==(b[1]>y))cross.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));
+  const y=(-.91+row*.041)*.82,cross=[];
+  for(let i=1;i<outline.length;i++){
+    const a=outline[i-1],b=outline[i],ay=a[1]*.82,by=b[1]*.82;
+    if((ay>y)!==(by>y))cross.push((a[0]+(b[0]-a[0])*(y-ay)/(by-ay))*.82);
   }
   cross.sort((a,b)=>a-b);
-  for(let k=0;k+1<cross.length;k+=2){
-    let x=cross[k]+.0125,limit=cross[k+1]-.0125,n=0;
-    while(x<limit-.0225){
-      let w=(row*5+n*7+k)%wishes.length;
-      for(let trial=0;trial<wishes.length&&widths[w]>limit-x;trial++)w=(w+1)%wishes.length;
-      let span=widths[w];
-      if(span>limit-x){span=limit-x;w=-1}
-      if(w<0)break;
-      const mid=x+span/2,round=Math.sqrt(Math.max(.04,1-mid*mid-y*y*.65));
+  for(let i=0;i+1<cross.length;i+=2){
+    let x=cross[i]+.012,n=0,end=cross[i+1]-.012;
+    while(x<end-.04){
+      let w=(row*5+n*7)%wishes.length;
+      for(let j=0;j<wishes.length&&widths[w]>end-x;j++)w=(w+1)%wishes.length;
+      const span=widths[w];if(span>end-x)break;
+      const mid=x+span*.5,round=Math.sqrt(Math.max(.04,1-mid*mid-y*y*.65));
       wordPoints.push({x:mid,y,z:side*.30*round,nx:mid*.35,ny:y*.2,nz:side*round,
-        tx:1,ty:0,side,span,text:wishes[w],color:palette[(row+n)%5]});
-      x+=span+.0175;n++;
+        tx:1,ty:0,side,span,horizontal:true,text:wishes[w],color:palette[(row+n)%5]});
+      x+=span+.022;n++;
     }
   }
 }
@@ -427,13 +455,28 @@ function makeWordRenderer(){
   pen.fillStyle=glass;pen.fill(silhouette);
   pen.strokeStyle="#ffafe4";pen.lineWidth=2.4;pen.shadowColor="#f77ad8";pen.shadowBlur=12;
   pen.stroke(silhouette);pen.shadowBlur=0;
+  for(const r of [.96,.90,.82]){
+    pen.strokeStyle="rgba(226,156,255,.35)";pen.lineWidth=1.4;pen.stroke(contourPath(r));
+  }
   pen.textAlign="center";pen.textBaseline="middle";
   pen.font='700 '+(wordSize*unit)+'px "Segoe UI",Tahoma,Arial,sans-serif';
   const ink=["#ffc5e8","#e0caff","#a8f8f0","#ffe0a7","#fff0fa"];
   for(const w of wordPoints){
     if(w.side<0)continue;
     pen.fillStyle=ink[palette.indexOf(w.color)];
-    pen.fillText(w.text,(w.x+1.1)*unit,(w.y+1.1)*unit,w.span*unit);
+    if(w.horizontal){pen.fillText(w.text,(w.x+1.1)*unit,(w.y+1.1)*unit,w.span*unit);continue}
+    const letters=typeof Intl.Segmenter==="function"
+      ? [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(w.text)].map(v=>v.segment)
+      : Array.from(w.text);
+    const advances=letters.map(ch=>pen.measureText(ch).width),sum=advances.reduce((a,b)=>a+b,0)||1;
+    let offset=0;
+    for(let i=0;i<letters.length;i++){
+      const step=advances[i]/sum*w.span,mid=offset+step*.5;
+      const d=w.start+(w.reverse?w.span-mid:mid),p=w.at(d);
+      const a=w.at(d-.003),b=w.at(d+.003),angle=Math.atan2(b[1]-a[1],b[0]-a[0])+(w.reverse?Math.PI:0);
+      pen.save();pen.translate((p[0]+1.1)*unit,(p[1]+1.1)*unit);pen.rotate(angle);
+      pen.fillText(letters[i],0,0);pen.restore();offset+=step;
+    }
   }
   // Lettering follows the edge of the heart.
   const rim=outline.map(([x,y])=>[(x*.985+1.1)*unit,(y*.985+1.1)*unit]);
