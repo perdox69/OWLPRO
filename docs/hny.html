@@ -353,7 +353,7 @@ const measure=document.createElement("canvas").getContext("2d");
 measure.font='600 100px "Segoe UI",Tahoma,Arial,sans-serif';
 const wordSize=.039;
 const widths=wishes.map(s=>measure.measureText(s).width/100*wordSize);
-for(let layer=0;layer<2;layer++){
+for(let layer=0;layer<0;layer++){
   const r=.93-layer*.055,curve=outline.map(([x,y])=>[x*r,y*r]),length=[0];let total=0;
   for(let i=1;i<curve.length;i++){
     total+=Math.hypot(curve[i][0]-curve[i-1][0],curve[i][1]-curve[i-1][1]);length.push(total);
@@ -375,7 +375,7 @@ for(let layer=0;layer<2;layer++){
     if(reverse){tx=-tx;ty=-ty}
     for(const side of [1,-1]){
       const round=Math.sqrt(Math.max(.04,1-p[0]*p[0]-p[1]*p[1]*.65));
-      wordPoints.push({x:p[0],y:p[1],z:side*.30*round,nx:p[0]*.35,ny:p[1]*.2,nz:side*round,
+      wordPoints.push({x:p[0],y:p[1],z:side*.085*round,nx:p[0]*.35,ny:p[1]*.2,nz:side*round,
         tx,ty,side,span,at:along,start:cursor,reverse,
         text:wishes[w],color:palette[(layer+n)%5]});
     }
@@ -384,10 +384,10 @@ for(let layer=0;layer<2;layer++){
 }
 // Horizontal lettering fills the middle, where the curved borders converge.
 for(const side of [1,-1])for(let row=0;row<46;row++){
-  const y=(-.91+row*.041)*.82,cross=[];
+  const y=-.91+row*.041,cross=[];
   for(let i=1;i<outline.length;i++){
-    const a=outline[i-1],b=outline[i],ay=a[1]*.82,by=b[1]*.82;
-    if((ay>y)!==(by>y))cross.push((a[0]+(b[0]-a[0])*(y-ay)/(by-ay))*.82);
+    const a=outline[i-1],b=outline[i],ay=a[1]*.98,by=b[1]*.98;
+    if((ay>y)!==(by>y))cross.push((a[0]+(b[0]-a[0])*(y-ay)/(by-ay))*.98);
   }
   cross.sort((a,b)=>a-b);
   for(let i=0;i+1<cross.length;i+=2){
@@ -397,7 +397,7 @@ for(const side of [1,-1])for(let row=0;row<46;row++){
       for(let j=0;j<wishes.length&&widths[w]>end-x;j++)w=(w+1)%wishes.length;
       const span=widths[w];if(span>end-x)break;
       const mid=x+span*.5,round=Math.sqrt(Math.max(.04,1-mid*mid-y*y*.65));
-      wordPoints.push({x:mid,y,z:side*.30*round,nx:mid*.35,ny:y*.2,nz:side*round,
+      wordPoints.push({x:mid,y,z:side*.085*round,nx:mid*.35,ny:y*.2,nz:side*round,
         tx:1,ty:0,side,span,horizontal:true,text:wishes[w],color:palette[(row+n)%5]});
       x+=span+.022;n++;
     }
@@ -424,9 +424,18 @@ function makeWordRenderer(){
       vUV=aUV;vLight=1.0;
     }`;
   const fragment=`
-    precision mediump float;uniform sampler2D uText;
+    precision mediump float;uniform sampler2D uText;uniform float uWall;
     varying vec2 vUV;varying float vLight;
-    void main(){vec4 c=texture2D(uText,vUV);if(c.a<.025)discard;gl_FragColor=vec4(c.rgb*vLight,c.a);}
+    void main(){
+      if(uWall>0.5){
+        float edge=pow(abs(vUV.y*2.0-1.0),8.0);
+        float shine=pow(max(0.0,cos(vUV.x*18.0-vUV.y*3.0)),14.0);
+        vec3 c=mix(vec3(.27,.15,.43),vec3(.72,.39,.67),vUV.y);
+        c+=vec3(.30,.61,.70)*shine*.30+edge*vec3(.24,.18,.26);
+        gl_FragColor=vec4(c,.78);return;
+      }
+      vec4 c=texture2D(uText,vUV);if(c.a<.025)discard;gl_FragColor=vec4(c.rgb*vLight,c.a);
+    }
   `;
   function compile(type,src){
     const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);
@@ -453,56 +462,16 @@ function makeWordRenderer(){
   glass.addColorStop(.61,"rgba(95,196,255,.05)");
   glass.addColorStop(1,"rgba(255,112,185,.20)");
   pen.fillStyle=glass;pen.fill(silhouette);
-  pen.strokeStyle="#ffafe4";pen.lineWidth=2.4;pen.shadowColor="#f77ad8";pen.shadowBlur=12;
+  pen.strokeStyle="#ffafe4";pen.lineWidth=1.6;pen.shadowColor="#f77ad8";pen.shadowBlur=7;
   pen.stroke(silhouette);pen.shadowBlur=0;
-  for(const r of [.96,.90,.82]){
-    pen.strokeStyle="rgba(226,156,255,.35)";pen.lineWidth=1.4;pen.stroke(contourPath(r));
-  }
+  pen.strokeStyle="rgba(226,156,255,.22)";pen.lineWidth=1;pen.stroke(contourPath(.96));
   pen.textAlign="center";pen.textBaseline="middle";
   pen.font='700 '+(wordSize*unit)+'px "Segoe UI",Tahoma,Arial,sans-serif';
   const ink=["#ffc5e8","#e0caff","#a8f8f0","#ffe0a7","#fff0fa"];
   for(const w of wordPoints){
     if(w.side<0)continue;
     pen.fillStyle=ink[palette.indexOf(w.color)];
-    if(w.horizontal){pen.fillText(w.text,(w.x+1.1)*unit,(w.y+1.1)*unit,w.span*unit);continue}
-    const letters=typeof Intl.Segmenter==="function"
-      ? [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(w.text)].map(v=>v.segment)
-      : Array.from(w.text);
-    const advances=letters.map(ch=>pen.measureText(ch).width),sum=advances.reduce((a,b)=>a+b,0)||1;
-    let offset=0;
-    for(let i=0;i<letters.length;i++){
-      const step=advances[i]/sum*w.span,mid=offset+step*.5;
-      const d=w.start+(w.reverse?w.span-mid:mid),p=w.at(d);
-      const a=w.at(d-.003),b=w.at(d+.003),angle=Math.atan2(b[1]-a[1],b[0]-a[0])+(w.reverse?Math.PI:0);
-      pen.save();pen.translate((p[0]+1.1)*unit,(p[1]+1.1)*unit);pen.rotate(angle);
-      pen.fillText(letters[i],0,0);pen.restore();offset+=step;
-    }
-  }
-  // Lettering follows the edge of the heart.
-  const rim=outline.map(([x,y])=>[(x*.985+1.1)*unit,(y*.985+1.1)*unit]);
-  const distance=[0];let perimeter=0;
-  for(let i=1;i<rim.length;i++){
-    perimeter+=Math.hypot(rim[i][0]-rim[i-1][0],rim[i][1]-rim[i-1][1]);distance.push(perimeter);
-  }
-  pen.font='700 '+(.047*unit)+'px "Segoe UI",Tahoma,Arial,sans-serif';
-  pen.textAlign="center";pen.textBaseline="middle";
-  let cursor=0,index=1,phrase=0;
-  while(cursor<perimeter){
-    const text=wishes[phrase++%wishes.length]+"  ✦  ";
-    const letters=typeof Intl.Segmenter==="function"
-      ? [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(text)].map(v=>v.segment)
-      : Array.from(text);
-    for(const letter of letters){
-      const advance=pen.measureText(letter).width;
-      if(cursor+advance>perimeter){cursor=perimeter;break}
-      const mid=cursor+advance*.5;
-      while(index<rim.length-1&&distance[index]<mid)index++;
-      const a=rim[index-1],b=rim[index],f=(mid-distance[index-1])/(distance[index]-distance[index-1]||1);
-      const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
-      pen.save();pen.translate(x,y);pen.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
-      pen.fillStyle=ink[phrase%ink.length];pen.fillText(letter,0,0);pen.restore();
-      cursor+=advance;
-    }
+    pen.fillText(w.text,(w.x+1.1)*unit,(w.y+1.1)*unit,w.span*unit);
   }
   const texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,texture);
   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,texCanvas);
@@ -513,7 +482,7 @@ function makeWordRenderer(){
   const vertices=[],N=64;
   function point(i,j,side){
     const x=-1.1+2.2*i/N,y=-1.1+2.2*j/N;
-    const z=side*.30*Math.sqrt(Math.max(.04,1-x*x-y*y*.65));
+    const z=side*.085*Math.sqrt(Math.max(.04,1-x*x-y*y*.65));
     return [x,y,z,side>0?i/N:1-i/N,j/N];
   }
   for(const side of [1,-1])for(let j=0;j<N;j++)for(let i=0;i<N;i++){
@@ -522,13 +491,13 @@ function makeWordRenderer(){
     else vertices.push(...a,...c,...b,...c,...d,...b);
   }
   const wallStart=vertices.length/5;
-  function edgePoint(p,side){
-    const [x,y]=p,z=side*.30*Math.sqrt(Math.max(.04,1-x*x-y*y*.65));
-    return [x,y,z,(x+1.1)/2.2,(y+1.1)/2.2];
+  function edgePoint(p,side,u){
+    const [x,y]=p,z=side*.085*Math.sqrt(Math.max(.04,1-x*x-y*y*.65));
+    return [x,y,z,u,side>0?1:0];
   }
   for(let i=1;i<outline.length;i++){
-    const a=edgePoint(outline[i-1],1),b=edgePoint(outline[i],1);
-    const c=edgePoint(outline[i-1],-1),d=edgePoint(outline[i],-1);
+    const a=edgePoint(outline[i-1],1,(i-1)/400),b=edgePoint(outline[i],1,i/400);
+    const c=edgePoint(outline[i-1],-1,(i-1)/400),d=edgePoint(outline[i],-1,i/400);
     vertices.push(...a,...b,...c,...c,...b,...d);
   }
   const buffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);
@@ -537,6 +506,7 @@ function makeWordRenderer(){
     const loc=g.getAttribLocation(program,name);g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,n,g.FLOAT,false,20,offset*4);
   }
   const camera=g.getUniformLocation(program,"uCamera"),focus=g.getUniformLocation(program,"uFocus"),size=g.getUniformLocation(program,"uSize");
+  const wall=g.getUniformLocation(program,"uWall");
   g.uniform1i(g.getUniformLocation(program,"uText"),0);
   g.enable(g.DEPTH_TEST);g.enable(g.CULL_FACE);g.frontFace(g.CW);
   g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);g.clearColor(0,0,0,0);
@@ -544,8 +514,8 @@ function makeWordRenderer(){
     g.viewport(0,0,wordCanvas.width,wordCanvas.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
     if(stage!=="intro")return;
     const c=cameraAt(time);g.uniform4f(camera,...c.slice(0,4));g.uniform2f(focus,...c.slice(4,6));
-    g.uniform2f(size,width,height);g.drawArrays(g.TRIANGLES,0,wallStart);
-    g.disable(g.CULL_FACE);g.drawArrays(g.TRIANGLES,wallStart,vertices.length/5-wallStart);g.enable(g.CULL_FACE);
+    g.uniform2f(size,width,height);g.uniform1f(wall,0);g.drawArrays(g.TRIANGLES,0,wallStart);
+    g.uniform1f(wall,1);g.disable(g.CULL_FACE);g.drawArrays(g.TRIANGLES,wallStart,vertices.length/5-wallStart);g.enable(g.CULL_FACE);
   };
 }
 try{wordRenderer=makeWordRenderer()}catch{wordRenderer=null}
