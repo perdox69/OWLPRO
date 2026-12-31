@@ -149,26 +149,13 @@ const sky=$("sky"),glyphList="·.:;+*x#✦",colors=[
   [1,.30,.65],[.71,.39,1],[.25,.92,1],[1,.72,.34],[1,.79,.94]
 ];
 let width=innerWidth,height=innerHeight,dpr=1,epoch=performance.now(),gl=null,renderer;
-// Camera poses in seconds contain yaw, pitch, roll, zoom and screen focus.
-const cameraKeys=[
-  [0,-.45,.12,-.04,3.8,-.035,.01],
-  [2.5,-.25,.08,-.02,2.75,-.025,0],
-  [5.2,.08,-.04,0,1.28,0,0],
-  [8.4,1.05,-.18,.045,1.08,.02,0],
-  [10.7,3.65,-.06,.015,1.00,0,0],
-  [13,6.283185,0,0,.94,0,0]
-];
+// A fixed camera pulls back, then the heart turns around its vertical axis.
 function cameraAt(time){
   if(reduced)return [0,0,0,1,0,0];
-  const t=Math.max(0,Math.min(13,time));
-  let i=0;while(i<cameraKeys.length-2 && t>cameraKeys[i+1][0])i++;
-  const a=cameraKeys[Math.max(0,i-1)],b=cameraKeys[i],c=cameraKeys[i+1],d=cameraKeys[Math.min(cameraKeys.length-1,i+2)];
-  const u=(t-b[0])/(c[0]-b[0]),u2=u*u,u3=u2*u;
-  return b.slice(1).map((v,k)=>{
-    const n=k+1,m0=(c[n]-a[n])/(c[0]-a[0])*(c[0]-b[0]);
-    const m1=(d[n]-b[n])/(d[0]-b[0])*(c[0]-b[0]);
-    return (2*u3-3*u2+1)*v+(u3-2*u2+u)*m0+(-2*u3+3*u2)*c[n]+(u3-u2)*m1;
-  });
+  const smooth=t=>{t=clamp(t);return t*t*t*(t*(t*6-15)+10)};
+  const pull=smooth(time/6.5),turn=smooth((time-5.5)/7.5);
+  const zoom=3.8*Math.pow(.94/3.8,pull);
+  return [Math.PI*2*turn,0,0,zoom,0,0];
 }
 function makeScene(){
   const particles=[];
@@ -224,11 +211,6 @@ function makeScene(){
   for(let i=0;i<2400;i++){
     add(rnd(),rnd(),rand(-1,1),0,0,0,colors[Math.floor(rnd()*5)],3,0,rnd()*6.28);
   }
-  // Depth lines pass the lens during the camera sweep.
-  for(let i=0;i<900;i++){
-    const a=rnd()*Math.PI*2,r=rand(.25,.85);
-    add(Math.cos(a)*r,Math.sin(a)*r,rand(0,1),0,0,0,colors[i%5],4,0,rnd()*6.28);
-  }
   return particles;
 }
 const particles=makeScene();
@@ -261,7 +243,6 @@ function initGL(){
         p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
         float cr=cos(uCamera.z),sr=sin(uCamera.z);
         p.xy=mat2(cr,sr,-sr,cr)*p.xy;
-        p.y+=.025*sin(time*1.2);
         float k=4.8/(4.8-p.z);
         vec2 xy=vec2(uSize.x*(.5+uFocus.x),uSize.y*(.37+uFocus.y))+p.xy*scale*k*uCamera.w;
         gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
@@ -289,7 +270,7 @@ function initGL(){
         alpha=.16+.15*sin(phase+time*.9);sz=4.0+phase*.55;
       }else{
         if(uIntro<0.5||uStill>0.5){gl_Position=vec4(3.0,3.0,0.0,1.0);gl_PointSize=1.0;return;}
-        float travel=fract(aPos.z+time*.16);
+        float travel=fract(aPos.z+time*.12);
         float reach=.45+travel*travel*2.2;
         vec2 xy=uSize*(vec2(.5,.37)+aPos.xy*reach);
         gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
@@ -427,7 +408,7 @@ function drawWords(time){
   }
   function project(p){
     const k=4.8/(4.8-p[2]);
-    return [width*(.5+fx)+p[0]*scale*k,height*(.37+fy)+(p[1]+.025*Math.sin(time*1.2))*scale*k,k];
+    return [width*(.5+fx)+p[0]*scale*k,height*(.37+fy)+p[1]*scale*k,k];
   }
   const visible=[];
   for(const w of wordPoints){
