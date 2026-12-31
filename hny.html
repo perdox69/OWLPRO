@@ -41,6 +41,10 @@ h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,9vw,112px);lin
 .slide{position:absolute;inset:0;opacity:0;transform:perspective(900px) rotateY(14deg) scale(1.07) translateX(12px);transition:opacity .85s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);display:grid;place-items:center}
 .slide.active{opacity:1;transform:perspective(900px) rotateY(0) scale(1) translateX(0)}
 .slide img,.slide canvas{width:100%;height:100%;object-fit:cover}
+.slide.active img{animation:photo-drift 9s ease-out both}
+@keyframes photo-drift{from{transform:scale(1.09) translate(1%,1%)}to{transform:scale(1) translate(0,0)}}
+.gallery.visible .frame{animation:frame-arrive 1.5s cubic-bezier(.16,1,.3,1) both}
+@keyframes frame-arrive{from{opacity:0;transform:perspective(1100px) translateY(45px) rotateX(-12deg) scale(.88)}to{opacity:1;transform:perspective(1100px) translateY(0) rotateX(0) scale(1)}}
 .slide canvas{position:absolute;inset:0}
 .slide-index{position:absolute;bottom:13px;left:13px;background:#1b102ab0;border:1px solid #fff4;border-radius:30px;padding:5px 10px;font-size:11px;letter-spacing:.12em}
 .caption{font-size:clamp(19px,4vw,29px);font-weight:400;margin:19px 0 5px;line-height:1.5}
@@ -143,6 +147,27 @@ const sky=$("sky"),glyphList="·.:;+*x#✦",colors=[
   [1,.30,.65],[.71,.39,1],[.25,.92,1],[1,.72,.34],[1,.79,.94]
 ];
 let width=innerWidth,height=innerHeight,dpr=1,epoch=performance.now(),gl=null,renderer;
+// Camera poses in seconds contain yaw, pitch, roll, zoom and screen focus.
+const cameraKeys=[
+  [0,-1.05,.30,-.10,1.55,-.10,.04],
+  [2.5,-.76,.19,-.07,1.35,-.07,.02],
+  [5.2,.03,-.07,.015,1.02,0,0],
+  [8.4,.90,-.25,.075,1.12,.045,-.015],
+  [10.7,.38,-.11,.035,.94,.02,0],
+  [13,0,0,0,.82,0,0]
+];
+function cameraAt(time){
+  if(reduced)return [0,0,0,1,0,0];
+  const t=Math.max(0,Math.min(13,time));
+  let i=0;while(i<cameraKeys.length-2 && t>cameraKeys[i+1][0])i++;
+  const a=cameraKeys[Math.max(0,i-1)],b=cameraKeys[i],c=cameraKeys[i+1],d=cameraKeys[Math.min(cameraKeys.length-1,i+2)];
+  const u=(t-b[0])/(c[0]-b[0]),u2=u*u,u3=u2*u;
+  return b.slice(1).map((v,k)=>{
+    const n=k+1,m0=(c[n]-a[n])/(c[0]-a[0])*(c[0]-b[0]);
+    const m1=(d[n]-b[n])/(d[0]-b[0])*(c[0]-b[0]);
+    return (2*u3-3*u2+1)*v+(u3-2*u2+u)*m0+(-2*u3+3*u2)*c[n]+(u3-u2)*m1;
+  });
+}
 function makeScene(){
   const particles=[];
   function add(x,y,z,sx,sy,sz,color,type,delay,phase){
@@ -197,6 +222,11 @@ function makeScene(){
   for(let i=0;i<2400;i++){
     add(rnd(),rnd(),rand(-1,1),0,0,0,colors[Math.floor(rnd()*5)],3,0,rnd()*6.28);
   }
+  // Depth lines pass the lens during the camera sweep.
+  for(let i=0;i<900;i++){
+    const a=rnd()*Math.PI*2,r=rand(.25,.85);
+    add(Math.cos(a)*r,Math.sin(a)*r,rand(0,1),0,0,0,colors[i%5],4,0,rnd()*6.28);
+  }
   return particles;
 }
 const particles=makeScene();
@@ -207,6 +237,7 @@ function initGL(){
     precision highp float;
     attribute vec3 aPos; attribute vec3 aStart; attribute vec3 aColor; attribute vec4 aMeta;
     uniform vec2 uSize; uniform float uTime; uniform float uDpr; uniform float uIntro; uniform float uStill;
+    uniform vec4 uCamera; uniform vec2 uFocus;
     varying vec3 vColor; varying float vAlpha; varying float vGlyph;
     float ease(float t){t=clamp(t,0.0,1.0);return t*t*t*(t*(t*6.0-15.0)+10.0);}
     void main(){
@@ -221,12 +252,16 @@ function initGL(){
         p=mix(aStart,aPos,e);
         p.x+=arc*.35*sin(phase+time*1.8);
         p.z+=arc*.35*cos(phase+time*1.8);
-        float angle=.38*sin(time*.58)+(type>0.5?time*.09:0.0);
+        float angle=uCamera.x+(type>0.5?time*.09:0.0);
         float ca=cos(angle),sa=sin(angle);
         p=vec3(p.x*ca+p.z*sa,p.y,p.z*ca-p.x*sa);
+        float cp=cos(uCamera.y),sp=sin(uCamera.y);
+        p=vec3(p.x,p.y*cp-p.z*sp,p.y*sp+p.z*cp);
+        float cr=cos(uCamera.z),sr=sin(uCamera.z);
+        p.xy=mat2(cr,sr,-sr,cr)*p.xy;
         p.y+=.025*sin(time*1.2);
         float k=4.8/(4.8-p.z);
-        vec2 xy=vec2(uSize.x*.5,uSize.y*.37)+p.xy*scale*k;
+        vec2 xy=vec2(uSize.x*(.5+uFocus.x),uSize.y*(.37+uFocus.y))+p.xy*scale*k*uCamera.w;
         gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
         alpha=clamp(e*2.5,0.0,1.0)*clamp(.70+p.z*.32,.20,1.0);
         sz=(type<0.5?5.3:6.8)*k*clamp(scale/150.0,.85,1.5);
@@ -238,15 +273,25 @@ function initGL(){
         float radius=min(uSize.x,uSize.y)*.22;
         float k=1.0/(1.0-aStart.z*e*.18);
         vec2 xy=aPos.xy*uSize+aStart.xy*radius*e*k;
+        xy+=uFocus*uSize*(.25+aPos.z);
         xy.y+=age*age*13.0;
         gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
         alpha=(1.0-age/2.9)*(.55+.45*sin(phase+age*11.0))*k;
         sz=7.5*k;
-      }else{
+      }else if(type<3.5){
         vec2 xy=aPos.xy*uSize;
-        xy.x+=sin(time*.35+phase)*5.0;
+        xy.x+=sin(time*.35+phase)*5.0+uFocus.x*uSize.x*(.3+aPos.z*.2);
+        xy.y+=uFocus.y*uSize.y*(.3+aPos.z*.2);
         gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
         alpha=.16+.15*sin(phase+time*.9);sz=4.0+phase*.55;
+      }else{
+        if(uIntro<0.5||uStill>0.5){gl_Position=vec4(3.0,3.0,0.0,1.0);gl_PointSize=1.0;return;}
+        float travel=fract(aPos.z+time*.16);
+        float reach=.45+travel*travel*2.2;
+        vec2 xy=uSize*(vec2(.5,.37)+aPos.xy*reach);
+        gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
+        alpha=sin(travel*3.14159)*.28*clamp((time-1.0)/2.0,0.0,1.0);
+        sz=3.0+travel*7.0;
       }
       gl_PointSize=clamp(sz*uDpr,2.0,32.0);
       vColor=aColor*(.88+.12*sin(time*1.9+phase));
@@ -284,12 +329,14 @@ function initGL(){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(0,0,0,0);
-  const uniforms=Object.fromEntries(["uSize","uTime","uDpr","uIntro","uStill","uAtlas"].map(n=>[n,gl.getUniformLocation(prog,n)]));
+  const uniforms=Object.fromEntries(["uSize","uTime","uDpr","uIntro","uStill","uAtlas","uCamera","uFocus"].map(n=>[n,gl.getUniformLocation(prog,n)]));
   gl.uniform1i(uniforms.uAtlas,0);
   return time=>{
+    const camera=cameraAt(time);
     gl.viewport(0,0,sky.width,sky.height);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uniforms.uSize,width,height);gl.uniform1f(uniforms.uTime,time);
     gl.uniform1f(uniforms.uDpr,dpr);gl.uniform1f(uniforms.uIntro,stage==="intro"?1:0);
+    gl.uniform4f(uniforms.uCamera,...camera.slice(0,4));gl.uniform2f(uniforms.uFocus,...camera.slice(4,6));
     gl.uniform1f(uniforms.uStill,reduced?1:0);gl.drawArrays(gl.POINTS,0,particles.length);
   };
 }
@@ -300,22 +347,26 @@ if(!renderer){
   renderer=time=>{
     pen.setTransform(dpr,0,0,dpr,0,0);pen.clearRect(0,0,width,height);pen.globalCompositeOperation="lighter";
     const scale=Math.min(width*.33,height*.235,310),t=reduced?9:time;
+    const [yaw,pitch,roll,zoom,focusX,focusY]=cameraAt(t);
     for(let i=0;i<particles.length;i+=5){
       const p=particles[i],type=p[9],delay=p[10];let x,y,alpha=1;
       if(type<1.5){
         if(stage!=="intro")continue;
         let e=clamp((t-.15-delay)/3);e=e*e*(3-2*e);
         const xx=p[3]*(1-e)+p[0]*e,zz=p[5]*(1-e)+p[2]*e;
-        const angle=.38*Math.sin(t*.58),z=zz*Math.cos(angle)-xx*Math.sin(angle);
+        const angle=yaw+(type>.5?t*.09:0),z=zz*Math.cos(angle)-xx*Math.sin(angle);
         const k=4.8/(4.8-z);
-        x=width*.5+(xx*Math.cos(angle)+zz*Math.sin(angle))*scale*k;
-        y=height*.37+(p[4]*(1-e)+p[1]*e)*scale*k;alpha=e;
+        const rx=xx*Math.cos(angle)+zz*Math.sin(angle);
+        const ry=(p[4]*(1-e)+p[1]*e)*Math.cos(pitch)-z*Math.sin(pitch);
+        x=width*(.5+focusX)+(rx*Math.cos(roll)-ry*Math.sin(roll))*scale*k*zoom;
+        y=height*(.37+focusY)+(rx*Math.sin(roll)+ry*Math.cos(roll))*scale*k*zoom;alpha=e;
       }else if(type<2.5){
         if(stage!=="intro"||reduced)continue;
         const age=t%12.5-delay;if(age<0||age>2.9)continue;
         const e=1-Math.pow(1-age/2.9,2.5);
         x=p[0]*width+p[3]*Math.min(width,height)*.22*e;y=p[1]*height+p[4]*Math.min(width,height)*.22*e+age*age*13;alpha=1-age/2.9;
-      }else{x=p[0]*width;y=p[1]*height;alpha=.2}
+      }else if(type<3.5){x=p[0]*width;y=p[1]*height;alpha=.2}
+      else continue;
       pen.globalAlpha=alpha;pen.fillStyle="rgb("+p.slice(6,9).map(v=>Math.round(v*255)).join(",")+")";
       pen.font="bold 7px monospace";pen.fillText(glyphList[p[11]],x,y);
     }
