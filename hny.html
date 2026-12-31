@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100c22">
+<title>Happy New Year</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#100c22;--text:#fff1fb;--muted:#c7badb;--pink:#ff9acb;--mint:#7de8e6;--line:#ffffff26}
+html,body{margin:0;min-height:100%;background:var(--ink);color:var(--text);font-family:Tahoma,"Leelawadee UI",sans-serif}
+body{overflow-x:hidden}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 28%,#53275270,transparent 48%),radial-gradient(ellipse at 85% 75%,#12475980,transparent 43%),radial-gradient(ellipse at 55% 5%,#32245888,transparent 40%)}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden}
+.scene{grid-area:1/1;width:100%;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 22px;transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);position:relative}
+.scene[hidden]{display:none}
+.intro{text-align:center;justify-content:flex-end;padding-bottom:clamp(55px,12vh,140px)}
+.intro-content{opacity:0;transform:translateY(18px);animation:arrive 1.8s 1s both}
+.eyebrow{font-family:Georgia,serif;letter-spacing:.36em;font-size:11px;text-transform:uppercase;color:var(--mint)}
+h1,h2,p{margin:0}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,9vw,112px);line-height:1.02;letter-spacing:-.055em;background:linear-gradient(105deg,#fff1b9,#ff9ccb 36%,#d6b2ff 62%,#8df1ed);color:transparent;background-clip:text;-webkit-background-clip:text;margin:12px 0}
+.intro p,.end p{color:var(--muted);line-height:1.9}
+.pill{border:1px solid #ffffff39;background:#211a37b8;border-radius:999px;padding:11px 20px;transition:background .25s,transform .25s;backdrop-filter:blur(12px)}
+.pill:hover{background:#443052;transform:translateY(-2px)}
+.primary{background:linear-gradient(120deg,#ffb7d7,#d2adff 55%,#8de7e6);color:#271630;border:0;font-weight:600}
+.intro .pill{margin-top:22px}
+.tools{position:fixed;z-index:5;bottom:18px;right:18px;display:flex;gap:8px}
+.tools[hidden]{display:none}
+.tools button{font-size:12px;padding:8px 13px}
+.gallery{opacity:0;transform:translateY(20px) scale(.98);text-align:center}
+.gallery.visible{opacity:1;transform:none}
+.ornament{width:clamp(125px,25vw,210px);height:48px;margin-bottom:13px}
+.frame{position:relative;width:min(76vw,400px);aspect-ratio:4/5;padding:8px;border:1px solid #e4b6ff80;border-radius:22px;background:linear-gradient(135deg,#fda5d7,#bd9dff 45%,#80e9df);box-shadow:0 0 45px #bc74da35,0 18px 60px #0006;overflow:hidden}
+.frame-inner{position:relative;width:100%;height:100%;border-radius:15px;overflow:hidden;background:#281b46}
+#frame-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.slide{position:absolute;inset:0;opacity:0;transform:scale(1.07) translateX(12px);transition:opacity .85s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);display:grid;place-items:center}
+.slide.active{opacity:1;transform:scale(1) translateX(0)}
+.slide img,.slide canvas{width:100%;height:100%;object-fit:cover}
+.slide canvas{position:absolute;inset:0}
+.slide-index{position:absolute;bottom:13px;left:13px;background:#1b102ab0;border:1px solid #fff4;border-radius:30px;padding:5px 10px;font-size:11px;letter-spacing:.12em}
+.caption{font-size:clamp(19px,4vw,29px);font-weight:400;margin:19px 0 5px;line-height:1.5}
+.counter{color:var(--muted);font-size:12px;letter-spacing:.15em}
+.nav{display:flex;gap:9px;align-items:center;justify-content:center;margin-top:15px}
+.nav button:disabled{opacity:.35;cursor:default;transform:none}
+.end{text-align:center;opacity:0;transform:translateY(20px)}
+.end.visible{opacity:1;transform:none}
+.end h2{font-family:Georgia,serif;font-weight:400;color:var(--pink);font-size:clamp(38px,7vw,78px);margin:12px 0}
+.end p{max-width:520px;white-space:pre-wrap;font-size:clamp(17px,3vw,22px);color:var(--text)}
+.end .pill{margin-top:24px}
+dialog{width:min(500px,calc(100% - 28px));max-height:90svh;overflow:auto;border:1px solid #aa86ca70;border-radius:22px;background:#211931;color:var(--text);padding:23px;box-shadow:0 20px 80px #0008}
+dialog::backdrop{background:#080513aa;backdrop-filter:blur(6px)}
+dialog h2{font-size:23px;font-weight:500;margin-bottom:10px}
+dialog p{font-size:13px;line-height:1.7;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px}
+input:not([type=file]),textarea{width:100%;padding:10px 12px;border:1px solid var(--line);background:#140f24;border-radius:10px;color:var(--text)}
+textarea{resize:vertical;min-height:85px}
+input[type=file]{max-width:100%;font-size:13px}
+.photo-row{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:8px;margin-top:9px}
+.photo-row img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.photo-row button{padding:5px 9px}
+.dialog-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+@keyframes arrive{to{opacity:1;transform:none}}
+@media(max-height:650px){.frame{width:min(47vh,340px)}.ornament{height:30px;margin-bottom:5px}.gallery{padding:12px}.caption{margin:8px 0}.nav{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <section class="scene intro" id="intro">
+    <div class="intro-content">
+      <div class="eyebrow" id="year-label"></div>
+      <h1>Happy New Year</h1>
+      <p id="intro-line"></p>
+      <button class="pill primary" id="open">ดูรูปของเรา ✦</button>
+    </div>
+  </section>
+  <section class="scene gallery" id="gallery" hidden>
+    <canvas class="ornament" id="heart-art" width="420" height="96" aria-hidden="true" style="position:static"></canvas>
+    <div class="frame"><div class="frame-inner" id="slides"></div><canvas id="frame-art" width="420" height="525" aria-hidden="true"></canvas></div>
+    <h2 class="caption" id="caption"></h2>
+    <div class="counter" id="counter"></div>
+    <div class="nav">
+      <button class="pill" id="prev" aria-label="รูปก่อนหน้า">←</button>
+      <button class="pill primary" id="next">ถัดไป →</button>
+    </div>
+  </section>
+  <section class="scene end" id="end" hidden>
+    <canvas id="end-art" width="420" height="120" aria-hidden="true" style="position:static;width:210px;height:60px"></canvas>
+    <div class="eyebrow">For you</div>
+    <h2 id="end-title"></h2>
+    <p id="love-note"></p>
+    <button class="pill primary" id="again">↻ ดูอีกที</button>
+  </section>
+</main>
+<div class="tools" id="tools"><button class="pill" id="edit">✎ ใส่รูปและข้อความ</button></div>
+<dialog id="editor">
+  <h2>แต่งเว็บของเรา</h2>
+  <p>เลือกรูปจากเครื่อง ใส่ข้อความ แล้วดาวน์โหลดไฟล์เว็บที่พร้อมส่งให้แฟน</p>
+  <label for="name">ชื่อแฟน</label><input id="name" maxlength="60">
+  <label for="year">ปีใหม่</label><input id="year" maxlength="12">
+  <label for="message">ข้อความสุดท้าย</label><textarea id="message" maxlength="1000"></textarea>
+  <label for="files">เลือกรูปได้หลายรูป</label><input type="file" id="files" accept="image/*" multiple>
+  <div id="photo-list"></div>
+  <p id="status" role="status"></p>
+  <div class="dialog-actions">
+    <button class="pill primary" id="save">ดาวน์โหลดเว็บ</button>
+    <button class="pill" id="apply">ดูตัวอย่าง</button>
+    <button class="pill" id="close">ปิด</button>
+  </div>
+</dialog>
+<script>
+const giftData = /*GIFT_DATA*/ null;
+const defaults = {
+  name:"มอม", year:"2027",
+  message:"ปีใหม่แล้วนะ ขอบคุณที่อยู่ด้วยกันมาตลอดเลย\nอยากมีเธออยู่ในทุก ๆ ปีต่อจากนี้ รักนะ",
+  photos:[]
+};
+let data=structuredClone(giftData || defaults);
+const $=id=>document.getElementById(id);
+const source="<!doctype html>\n"+document.documentElement.outerHTML;
+const palette=["#ff91c9","#c7a0ff","#7ee7e5","#ffd18b","#f4c5ff"];
+const glyphs="·.:;+*x#✦";
+let seed=20817;
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const rand=(a,b)=>a+(b-a)*rnd();
+const clamp=x=>Math.max(0,Math.min(1,x));
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+$("year-label").textContent=data.year;
+$("intro-line").textContent="ถึง "+data.name+" คนพิเศษของเรา";
+$("end-title").textContent="รักนะ "+data.name;
+$("love-note").textContent=data.message;
+if(giftData) $("tools").hidden=true;
+
+// Every spark is a character. Hearts and stars are sampled from their curves.
+const sky=$("sky"),ctx=sky.getContext("2d");
+let width=0,height=0,dpr=1;
+function resize(){
+  width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+  sky.width=Math.round(width*dpr);sky.height=Math.round(height*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener("resize",resize);resize();
+const stars=Array.from({length:155},()=>({x:rnd(),y:rnd(),p:rand(0,6.28),g:glyphs[Math.floor(rand(0,6))],s:rand(8,13)}));
+const bursts=[];
+function shape(kind,t){
+  if(kind===1){
+    return [Math.pow(Math.sin(t),3),-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17];
+  }
+  if(kind===2){
+    const v=(t/(Math.PI*2)*10)%10, i=Math.floor(v),f=v-i;
+    const a=i*Math.PI/5-Math.PI/2,b=(i+1)*Math.PI/5-Math.PI/2;
+    const r=i%2 ? .43 : 1,q=(i+1)%2 ? .43 : 1;
+    return [Math.cos(a)*r*(1-f)+Math.cos(b)*q*f,Math.sin(a)*r*(1-f)+Math.sin(b)*q*f];
+  }
+  if(kind===3){
+    const r=.72+.28*Math.cos(t*5);return [r*Math.cos(t),r*Math.sin(t)];
+  }
+  return [Math.cos(t),Math.sin(t)];
+}
+function explode(x,y,size,kind,color,at){
+  const sparks=[];
+  for(let i=0;i<145;i++){
+    const a=i/145*Math.PI*2,xy=shape(kind,a),spread=rand(.88,1.06);
+    const depth=rand(-.45,.45);
+    sparks.push({dx:xy[0]*size*spread,dy:xy[1]*size*spread,
+      dz:depth*size,delay:rand(0,.22),phase:rand(0,6.28),life:rand(1.8,2.8),g:glyphs[Math.floor(rand(0,glyphs.length))]});
+  }
+  bursts.push({x,y,kind,color,at,sparks});
+}
+let elapsed=0,stage="intro",last=0,cycle=0;
+const schedule=[
+  [.35,.50,.31,.24,0,0],[1.15,.27,.38,.21,1,2],
+  [1.95,.73,.32,.23,2,1],[2.8,.49,.23,.26,1,0],
+  [3.6,.20,.27,.16,3,3],[4.3,.80,.24,.18,0,2],
+  [5.2,.48,.32,.27,2,3],[6.3,.28,.25,.18,1,1],
+  [7.1,.70,.27,.23,1,0]
+];
+function tickSky(dt){
+  elapsed+=dt;
+  while(cycle<schedule.length && elapsed>=schedule[cycle][0]){
+    const [at,x,y,r,k,c]=schedule[cycle++];
+    explode(x,y,r*Math.min(width,height),k,palette[c],at);
+  }
+  if(elapsed>10.5){
+    elapsed=0;cycle=0;bursts.length=0;
+  }
+}
+function drawSky(time){
+  const dt=last?Math.min(.05,(time-last)/1000):0;last=time;
+  if(!reduced) tickSky(dt);
+  ctx.clearRect(0,0,width,height);
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  for(const s of stars){
+    ctx.globalAlpha=.23+.18*Math.sin(time*.0013+s.p);
+    ctx.fillStyle=palette[Math.floor(s.p)%palette.length];
+    ctx.font=s.s+'px monospace';ctx.fillText(s.g,s.x*width,s.y*height);
+  }
+  ctx.globalCompositeOperation="lighter";
+  for(let i=stage==="intro"?bursts.length-1:-1;i>=0;i--){
+    const b=bursts[i],age=elapsed-b.at;
+    if(age>3){bursts.splice(i,1);continue}
+    if(age<0)continue;
+    const t=clamp(age/2.8),expand=1-Math.pow(1-t,2.3);
+    const x=b.x*width,y=b.y*height;
+    if(age<.24){
+      const g=ctx.createRadialGradient(x,y,0,x,y,22);
+      g.addColorStop(0,"#fff4da");g.addColorStop(1,"#ffb4e000");
+      ctx.globalAlpha=1-age/.24;ctx.fillStyle=g;ctx.fillRect(x-22,y-22,44,44);
+    }
+    ctx.fillStyle=b.color;ctx.font='bold '+Math.max(9,Math.min(15,width/65))+'px monospace';
+    for(const p of b.sparks){
+      if(age>p.life)continue;
+      const alpha=clamp(1-age/p.life);
+      for(let j=0;j<3;j++){
+        const local=clamp((age-p.delay)/2.8);
+        const e=Math.max(0,1-Math.pow(1-local,2.3)-j*.035);
+        const turn=.35*Math.sin(age*.8),co=Math.cos(turn),si=Math.sin(turn);
+        const dx=p.dx*co+p.dz*si,dz=p.dz*co-p.dx*si;
+        const perspective=1/(1-dz*e/850);
+        const px=x+(dx*e+Math.sin(p.phase+age*2)*age*1.3)*perspective;
+        const py=y+(p.dy*e+age*age*9)*perspective;
+        ctx.globalAlpha=clamp(alpha*(1-j*.23)*(.8+.2*Math.sin(p.phase+age*10))*perspective);
+        ctx.fillText(j?p.g:glyphs[(Math.floor(p.phase*3+age*2))%glyphs.length],px,py);
+      }
+    }
+  }
+  if(stage==="intro")drawSculpture(reduced?8:elapsed);
+  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
+  if(!reduced)requestAnimationFrame(drawSky);
+}
+requestAnimationFrame(drawSky);
+
+// A tube swept along a heart curve, with real depth for each character.
+const sculpture=[];
+{
+  for(let i=0;i<220;i++){
+    const t=i/220*Math.PI*2;
+    const heart=a=>[Math.pow(Math.sin(a),3),-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17];
+    const [x,y]=heart(t),[nx,ny]=heart(t+.002);
+    const len=Math.hypot(nx-x,ny-y)||1,tx=-(ny-y)/len,ty=(nx-x)/len;
+    for(let j=0;j<8;j++){
+      const a=j/8*Math.PI*2+t*2,r=.105+.02*Math.sin(t*3);
+      const z=Math.sin(a)*r;
+      sculpture.push({
+        x:x+tx*Math.cos(a)*r,y:y+ty*Math.cos(a)*r,z,
+        nx:tx*Math.cos(a),ny:ty*Math.cos(a),nz:Math.sin(a),
+        delay:(t/(Math.PI*2))*.95+rand(0,1.1),
+        sx:rand(-1.8,1.8),sy:rand(1.5,2.7),sz:rand(-1.8,1.8),
+        phase:rand(0,6.28),glyph:glyphs[Math.floor(rand(0,glyphs.length))]
+      });
+    }
+  }
+  // Small faceted stars travel into place around the heart.
+  const vertices=[[1,0,0],[-1,0,0],[0,1.5,0],[0,-1.5,0],[0,0,1],[0,0,-1]];
+  const edges=[[0,2],[2,1],[1,3],[3,0],[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,5],[3,5]];
+  for(const [cx,cy,cz,r,tint] of [[-1.38,-.45,.15,.11,2],[1.38,-.26,-.2,.13,3],[.67,-1.2,.25,.075,2]]){
+    for(const [a,b] of edges)for(let j=0;j<12;j++){
+      const t=j/12,v=vertices[a].map((n,k)=>n*(1-t)+vertices[b][k]*t);
+      sculpture.push({x:cx+v[0]*r,y:cy+v[1]*r,z:cz+v[2]*r,
+        nx:v[0],ny:v[1]/1.5,nz:v[2],tint,delay:rand(.4,2),
+        sx:rand(-2,2),sy:rand(1.5,2.7),sz:rand(-1.8,1.8),
+        phase:rand(0,6.28),glyph:glyphs[Math.floor(rand(0,glyphs.length))]});
+    }
+  }
+}
+function drawSculpture(time){
+  const scale=Math.min(width*.22,height*.19,210);
+  const cx=width*.5,cy=height*.39;
+  const ay=.48*Math.sin(time*.65),ax=.13*Math.cos(time*.48);
+  const ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);
+  const projected=[];
+  for(const p of sculpture){
+    const v=reduced?1:clamp((time-.35-p.delay)/2.8);
+    if(v<=0)continue;
+    const e=v*v*v*(v*(v*6-15)+10);
+    const arc=Math.sin(e*Math.PI),twist=arc*.7;
+    const x=p.sx*(1-e)+p.x*e+Math.sin(p.phase+time*1.4)*arc*.25;
+    const y=p.sy*(1-e)+p.y*e-arc*.35;
+    const z=p.sz*(1-e)+p.z*e+Math.cos(p.phase+time*1.4)*arc*.3;
+    const rx=x*ca+z*sa,rz=z*ca-x*sa;
+    const ry=y*cb-rz*sb,depth=y*sb+rz*cb;
+    const perspective=4.5/(4.5-depth);
+    const light=clamp(.53+.32*(p.nz*ca-p.nx*sa)+.16*(-p.ny));
+    projected.push({x:cx+rx*scale*perspective,y:cy+ry*scale*perspective,
+      z:depth,s:perspective,alpha:clamp(e*2),light,g:p.glyph,tint:p.tint});
+  }
+  projected.sort((a,b)=>a.z-b.z);
+  for(const p of projected){
+    ctx.globalAlpha=p.alpha*(.35+.6*p.light);
+    ctx.fillStyle=p.tint!==undefined?palette[p.tint]:p.z>0?palette[0]:palette[1];
+    if(p.light>.78)ctx.fillStyle=palette[2];
+    ctx.font='bold '+Math.round(Math.max(6,Math.min(17,scale*.067*p.s)))+'px monospace';
+    ctx.fillText(p.g,p.x,p.y);
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawHeart(id){
+  const c=$(id),g=c.getContext("2d"),cx=c.width/2,cy=c.height*.48;
+  g.clearRect(0,0,c.width,c.height);g.textAlign="center";g.textBaseline="middle";
+  g.font='bold 12px monospace';
+  for(let i=0;i<120;i++){
+    const a=i/120*Math.PI*2,[x,y]=shape(1,a);
+    g.fillStyle=palette[Math.floor(i/24)%5];
+    g.fillText(glyphs[i%glyphs.length],cx+x*38,cy+y*30);
+  }
+  for(let i=0;i<28;i++){
+    g.fillStyle=palette[i%5];
+    const side=i<14?-1:1,n=i%14;
+    g.fillText(n%3?"·":"✦",cx+side*(52+n*9),cy+Math.sin(n*.7)*10);
+  }
+}
+drawHeart("heart-art");drawHeart("end-art");
+{
+  const c=$("frame-art"),g=c.getContext("2d");
+  g.font="bold 7px monospace";g.textAlign="center";g.textBaseline="middle";
+  for(let x=12;x<c.width-10;x+=8){
+    g.fillStyle="#452b65";g.fillText(glyphs[Math.floor(x/8)%glyphs.length],x,4);
+    g.fillText(glyphs[Math.floor(x/8+3)%glyphs.length],x,c.height-4);
+  }
+  for(let y=12;y<c.height-10;y+=8){
+    g.fillStyle="#452b65";g.fillText(glyphs[Math.floor(y/8)%glyphs.length],4,y);
+    g.fillText(glyphs[Math.floor(y/8+3)%glyphs.length],c.width-4,y);
+  }
+}
+
+const placeholder=[
+  "รูปแรกของเรา","วันธรรมดาที่พิเศษ","ความทรงจำที่อยากเก็บไว้"
+];
+function drawMemory(canvas,index){
+  const c=canvas.getContext("2d"),w=400,h=500;canvas.width=w;canvas.height=h;
+  const colors=[["#311d56","#f197c1","#ffd7a0"],["#142e53","#8f9df4","#83dedc"],["#351a4f","#d781b5","#ffc49e"]];
+  const col=colors[index%3],g=c.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,col[0]);g.addColorStop(.55,col[1]);g.addColorStop(1,col[2]);
+  c.fillStyle=g;c.fillRect(0,0,w,h);
+  c.font='bold 10px monospace';c.textAlign="center";
+  for(let y=8;y<h;y+=8)for(let x=6;x<w;x+=8){
+    const v=(Math.sin(x*1.73+y*.79+index*7)*43758.5)%1;
+    const hill=310+Math.sin(x*.016+index)*24+Math.sin(x*.035)*9;
+    const lower=y>hill;
+    const sun=Math.hypot(x-210,y-188);
+    c.fillStyle=lower?"#342049":sun<51?"#fff0c5":"#fff0f8";
+    c.globalAlpha=lower?.66:Math.abs(v)*.34;
+    c.fillText(glyphs[Math.floor(Math.abs(v)*glyphs.length)],x,y);
+  }
+  c.globalAlpha=1;
+}
+let current=0,items=[];
+function buildSlides(){
+  const host=$("slides");host.replaceChildren();
+  items=data.photos.length?data.photos:placeholder.map(caption=>({caption}));
+  items.forEach((p,i)=>{
+    const slide=document.createElement("div");slide.className="slide";
+    if(p.src){
+      const img=document.createElement("img");img.src=p.src;img.alt=p.caption||"รูปของเรา";slide.append(img);
+    }else{
+      const c=document.createElement("canvas");c.setAttribute("aria-hidden","true");slide.append(c);drawMemory(c,i);
+    }
+    const n=document.createElement("span");n.className="slide-index";n.textContent="MEMORY "+String(i+1).padStart(2,"0");slide.append(n);
+    host.append(slide);
+  });
+  showSlide(0);
+}
+function showSlide(i){
+  current=i;
+  [...$("slides").children].forEach((el,j)=>el.classList.toggle("active",j===i));
+  $("caption").textContent=items[i].caption||"รูปของเรา";
+  $("counter").textContent=String(i+1).padStart(2,"0")+" / "+String(items.length).padStart(2,"0");
+  $("prev").disabled=i===0;
+  $("next").textContent=i===items.length-1?"อ่านข้อความสุดท้าย →":"ถัดไป →";
+}
+let introTimer;
+function scheduleIntro(){
+  clearTimeout(introTimer);
+  if(!reduced)introTimer=setTimeout(()=>{if(stage==="intro"&&!$("editor").open){buildSlides();scene("gallery")}},10500);
+}
+function scene(name){
+  clearTimeout(introTimer);
+  stage=name;
+  for(const id of ["intro","gallery","end"]){
+    const el=$(id);el.hidden=id!==name;el.classList.remove("visible");
+  }
+  if(name!=="intro")requestAnimationFrame(()=>$(name).classList.add("visible"));
+}
+function resetSky(){elapsed=0;cycle=0;bursts.length=0;last=0}
+$("open").onclick=()=>{buildSlides();scene("gallery")};
+$("prev").onclick=()=>{if(current>0)showSlide(current-1)};
+$("next").onclick=()=>{if(current<items.length-1)showSlide(current+1);else scene("end")};
+$("again").onclick=()=>{resetSky();scene("intro");scheduleIntro()};
+scheduleIntro();
+
+// Photos are embedded in the downloaded HTML so the recipient can see them.
+let draftPhotos=[];
+function fillEditor(){
+  $("name").value=data.name;$("year").value=data.year;$("message").value=data.message;
+  draftPhotos=structuredClone(data.photos);renderPhotoList();
+}
+function renderPhotoList(){
+  const list=$("photo-list");list.replaceChildren();
+  draftPhotos.forEach((p,i)=>{
+    const row=document.createElement("div");row.className="photo-row";
+    const img=document.createElement("img");img.src=p.src;img.alt="";
+    const input=document.createElement("input");input.value=p.caption;input.placeholder="คำบรรยายรูป";input.maxLength=120;
+    input.oninput=()=>p.caption=input.value;
+    const remove=document.createElement("button");remove.className="pill";remove.textContent="ลบ";
+    remove.onclick=()=>{draftPhotos.splice(i,1);renderPhotoList()};
+    row.append(img,input,remove);list.append(row);
+  });
+}
+function readPhoto(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const scale=Math.min(1,1600/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      const g=c.getContext("2d");g.fillStyle="#171024";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.86));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(Error("อ่านรูปไม่ได้"))};img.src=url;
+  });
+}
+$("edit").onclick=()=>{clearTimeout(introTimer);fillEditor();$("status").textContent="";$("editor").showModal()};
+$("editor").addEventListener("close",()=>{if(stage==="intro")scheduleIntro()});
+$("files").onchange=async e=>{
+  const files=[...e.target.files];$("save").disabled=true;$("apply").disabled=true;
+  $("status").textContent="กำลังเตรียมรูป…";
+  let failed=0;
+  for(const f of files){
+    try{const src=await readPhoto(f);draftPhotos.push({src,caption:"ความทรงจำที่ "+(draftPhotos.length+1)})}catch{failed++}
+  }
+  renderPhotoList();e.target.value="";$("save").disabled=false;$("apply").disabled=false;
+  $("status").textContent=failed?"มีรูปที่อ่านไม่ได้ "+failed+" รูป":"เพิ่มรูปแล้ว";
+};
+function applyDraft(){
+  data={name:$("name").value.trim()||"คนพิเศษ",year:$("year").value.trim()||"2027",message:$("message").value,photos:structuredClone(draftPhotos)};
+  $("year-label").textContent=data.year;$("intro-line").textContent="ถึง "+data.name+" คนพิเศษของเรา";
+  $("end-title").textContent="รักนะ "+data.name;$("love-note").textContent=data.message;
+}
+$("apply").onclick=()=>{applyDraft();$("editor").close();resetSky();scene("intro")};
+$("close").onclick=()=>$("editor").close();
+$("save").onclick=()=>{
+  applyDraft();
+  const json=JSON.stringify(data).replace(/</g,"\\u003c");
+  const html=source.replace(["/*GIFT","_DATA*/ null"].join(""),()=>json);
+  const url=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download="hny-personal.html";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("status").textContent="ดาวน์โหลดแล้ว นำไฟล์ไปอัปโหลดบน GitHub ได้เลย";
+};
+</script>
+</body>
+</html>
+
