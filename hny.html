@@ -23,7 +23,7 @@ main{position:relative;min-height:100svh;display:grid;place-items:center;overflo
 .intro-content{opacity:0;transform:translateY(18px);animation:arrive 1.8s 1s both}
 .eyebrow{font-family:Georgia,serif;letter-spacing:.36em;font-size:11px;text-transform:uppercase;color:var(--mint)}
 h1,h2,p{margin:0}
-h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,9vw,112px);line-height:1.02;letter-spacing:-.055em;background:linear-gradient(105deg,#fff1b9,#ff9ccb 36%,#d6b2ff 62%,#8df1ed);color:transparent;background-clip:text;-webkit-background-clip:text;margin:12px 0}
+h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,9vw,112px);line-height:1.02;letter-spacing:-.055em;background:linear-gradient(105deg,#fff1b9,#ff9ccb 36%,#d6b2ff 62%,#8df1ed);color:transparent;background-clip:text;-webkit-background-clip:text;margin:12px 0;text-shadow:0 0 60px #ff94dc33}
 .intro p,.end p{color:var(--muted);line-height:1.9}
 .pill{border:1px solid #ffffff39;background:#211a37b8;border-radius:999px;padding:11px 20px;transition:background .25s,transform .25s;backdrop-filter:blur(12px)}
 .pill:hover{background:#443052;transform:translateY(-2px)}
@@ -137,224 +137,206 @@ $("end-title").textContent="รักนะ "+data.name;
 $("love-note").textContent=data.message;
 if(giftData) $("tools").hidden=true;
 
-// Every spark is a character. Hearts and stars are sampled from their curves.
-const sky=$("sky"),ctx=sky.getContext("2d");
-let width=0,height=0,dpr=1;
+// Character sprites are projected in three dimensions on the GPU.
+let stage="intro";
+const sky=$("sky"),glyphList="·.:;+*x#✦",colors=[
+  [1,.30,.65],[.71,.39,1],[.25,.92,1],[1,.72,.34],[1,.79,.94]
+];
+let width=innerWidth,height=innerHeight,dpr=1,epoch=performance.now(),gl=null,renderer;
+function makeScene(){
+  const particles=[];
+  function add(x,y,z,sx,sy,sz,color,type,delay,phase){
+    particles.push([x,y,z,sx,sy,sz,...color,type,delay,Math.floor(rnd()*glyphList.length),phase]);
+  }
+  // Front and back surfaces of a rounded heart.
+  for(let i=0;i<42000;i++){
+    const a=rnd()*Math.PI*2,r=Math.sqrt(rnd()),side=rnd()<.5?1:-1;
+    const x=Math.pow(Math.sin(a),3)*r;
+    const y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17*r;
+    const z=side*.43*Math.sqrt(1-r*r)+rand(-.018,.018);
+    const lit=clamp(.46+.30*side*(1-r*.35)+.17*(-y)+.13*Math.sin(a*3));
+    const base=colors[(i%17===0)?4:(y>.25?1:0)];
+    const c=base.map(v=>v*(.44+.65*lit));
+    add(x,y,z,rand(-2.7,2.7),rand(1.7,3.8),rand(-2.4,2.4),c,0,
+      (a/6.283)*1.15+rand(0,1.05),rnd()*6.28);
+  }
+  // Bands of tiny characters, each in a different tilted plane.
+  for(let ring=0;ring<3;ring++)for(let i=0;i<2200;i++){
+    const a=rnd()*Math.PI*2,r=1.23+ring*.17+rand(-.035,.035);
+    const x=r*Math.cos(a),z=r*Math.sin(a)*.75;
+    const y=x*(ring===0 ? .32 : ring===1 ? -.29 : .11)+Math.sin(a)*.15+(ring-1)*.20;
+    add(x,y,z,rand(-2,2),rand(1.6,3),rand(-2,2),colors[ring===0?2:ring===1?3:1],1,
+      .9+a/6.283*1.7+rnd()*.4,a);
+  }
+  // Faceted stars around the heart.
+  const verts=[[1,0,0],[-1,0,0],[0,1.5,0],[0,-1.5,0],[0,0,1],[0,0,-1]];
+  const edges=[[0,2],[2,1],[1,3],[3,0],[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,5],[3,5]];
+  for(const [cx,cy,cz,r,col] of [[-1.4,-.55,.2,.13,2],[1.4,-.47,-.1,.16,3],[-1.12,.78,.3,.08,3],[1.12,.73,.3,.10,2]]){
+    for(const [u,v] of edges)for(let j=0;j<25;j++){
+      const t=j/25,p=verts[u].map((n,k)=>n*(1-t)+verts[v][k]*t);
+      add(cx+p[0]*r,cy+p[1]*r,cz+p[2]*r,rand(-2,2),rand(1.5,3),rand(-2,2),colors[col],1,rand(1.1,2.6),rnd()*6.28);
+    }
+  }
+  // Fireworks, with spherical shells and shaped bursts.
+  for(let b=0;b<13;b++){
+    const bx=[.13,.83,.24,.72,.48,.12,.89,.34,.65,.17,.82,.42,.58][b];
+    const by=[.27,.24,.16,.14,.12,.47,.43,.23,.19,.20,.18,.10,.14][b];
+    const at=.15+b*.70,kind=b%4,col=colors[b%5];
+    for(let i=0;i<1050;i++){
+      const a=rnd()*Math.PI*2,z=rand(-1,1),rad=Math.sqrt(1-z*z);
+      let x=Math.cos(a)*rad,y=Math.sin(a)*rad,d=z;
+      if(kind===1){
+        x=Math.pow(Math.sin(a),3);y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17;d=rand(-.25,.25);
+      }else if(kind===2){
+        const r=.65+.35*Math.cos(a*5);x=Math.cos(a)*r;y=Math.sin(a)*r;d=rand(-.3,.3);
+      }
+      const r=rand(.76,1.02);
+      add(bx,by,b*.013,x*r,y*r,d*r,col,2,at+rand(0,.14),rnd()*6.28);
+    }
+  }
+  for(let i=0;i<2400;i++){
+    add(rnd(),rnd(),rand(-1,1),0,0,0,colors[Math.floor(rnd()*5)],3,0,rnd()*6.28);
+  }
+  return particles;
+}
+const particles=makeScene();
+function initGL(){
+  gl=sky.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:false});
+  if(!gl)return null;
+  const vs=`
+    precision highp float;
+    attribute vec3 aPos; attribute vec3 aStart; attribute vec3 aColor; attribute vec4 aMeta;
+    uniform vec2 uSize; uniform float uTime; uniform float uDpr; uniform float uIntro; uniform float uStill;
+    varying vec3 vColor; varying float vAlpha; varying float vGlyph;
+    float ease(float t){t=clamp(t,0.0,1.0);return t*t*t*(t*(t*6.0-15.0)+10.0);}
+    void main(){
+      float type=aMeta.x,delay=aMeta.y,phase=aMeta.w;
+      float time=uStill>0.5?9.0:uTime;
+      float scale=min(min(uSize.x*0.33,uSize.y*0.235),310.0);
+      vec3 p=aPos;float alpha=1.0;float sz=7.0;
+      if(type<1.5){
+        if(uIntro<0.5){gl_Position=vec4(3.0,3.0,0.0,1.0);gl_PointSize=1.0;return;}
+        float e=uStill>0.5?1.0:ease((time-.15-delay)/3.0);
+        float arc=sin(e*3.14159);
+        p=mix(aStart,aPos,e);
+        p.x+=arc*.35*sin(phase+time*1.8);
+        p.z+=arc*.35*cos(phase+time*1.8);
+        float angle=.38*sin(time*.58)+(type>0.5?time*.09:0.0);
+        float ca=cos(angle),sa=sin(angle);
+        p=vec3(p.x*ca+p.z*sa,p.y,p.z*ca-p.x*sa);
+        p.y+=.025*sin(time*1.2);
+        float k=4.8/(4.8-p.z);
+        vec2 xy=vec2(uSize.x*.5,uSize.y*.37)+p.xy*scale*k;
+        gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
+        alpha=clamp(e*2.5,0.0,1.0)*clamp(.70+p.z*.32,.20,1.0);
+        sz=(type<0.5?5.3:6.8)*k*clamp(scale/150.0,.85,1.5);
+      }else if(type<2.5){
+        if(uIntro<0.5||uStill>0.5){gl_Position=vec4(3.0,3.0,0.0,1.0);gl_PointSize=1.0;return;}
+        float age=mod(time,12.5)-delay;
+        if(age<0.0||age>2.9){gl_Position=vec4(3.0,3.0,0.0,1.0);gl_PointSize=1.0;return;}
+        float e=1.0-pow(1.0-clamp(age/2.9,0.0,1.0),2.5);
+        float radius=min(uSize.x,uSize.y)*.22;
+        float k=1.0/(1.0-aStart.z*e*.18);
+        vec2 xy=aPos.xy*uSize+aStart.xy*radius*e*k;
+        xy.y+=age*age*13.0;
+        gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
+        alpha=(1.0-age/2.9)*(.55+.45*sin(phase+age*11.0))*k;
+        sz=7.5*k;
+      }else{
+        vec2 xy=aPos.xy*uSize;
+        xy.x+=sin(time*.35+phase)*5.0;
+        gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
+        alpha=.16+.15*sin(phase+time*.9);sz=4.0+phase*.55;
+      }
+      gl_PointSize=clamp(sz*uDpr,2.0,32.0);
+      vColor=aColor*(.88+.12*sin(time*1.9+phase));
+      vAlpha=alpha;vGlyph=aMeta.z;
+    }`;
+  const fs=`
+    precision mediump float;
+    uniform sampler2D uAtlas;
+    varying vec3 vColor; varying float vAlpha; varying float vGlyph;
+    void main(){
+      vec2 cell=vec2(mod(vGlyph,4.0),floor(vGlyph/4.0));
+      float ink=texture2D(uAtlas,(cell+gl_PointCoord)*.25).a;
+      if(ink<.025)discard;
+      gl_FragColor=vec4(vColor,ink*vAlpha);
+    }`;
+  function compile(type,src){
+    const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;
+  }
+  const prog=gl.createProgram();
+  gl.attachShader(prog,compile(gl.VERTEX_SHADER,vs));gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fs));
+  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const data=new Float32Array(particles.length*13);
+  particles.forEach((p,i)=>data.set(p,i*13));
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  for(const [name,n,offset] of [["aPos",3,0],["aStart",3,3],["aColor",3,6],["aMeta",4,9]]){
+    const loc=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,n,gl.FLOAT,false,52,offset*4);
+  }
+  const atlas=document.createElement("canvas");atlas.width=128;atlas.height=128;
+  const pen=atlas.getContext("2d");pen.font='bold 25px "Courier New",monospace';pen.textAlign="center";pen.textBaseline="middle";pen.fillStyle="#fff";
+  for(let i=0;i<glyphList.length;i++)pen.fillText(glyphList[i],i%4*32+16,Math.floor(i/4)*32+17);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(0,0,0,0);
+  const uniforms=Object.fromEntries(["uSize","uTime","uDpr","uIntro","uStill","uAtlas"].map(n=>[n,gl.getUniformLocation(prog,n)]));
+  gl.uniform1i(uniforms.uAtlas,0);
+  return time=>{
+    gl.viewport(0,0,sky.width,sky.height);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(uniforms.uSize,width,height);gl.uniform1f(uniforms.uTime,time);
+    gl.uniform1f(uniforms.uDpr,dpr);gl.uniform1f(uniforms.uIntro,stage==="intro"?1:0);
+    gl.uniform1f(uniforms.uStill,reduced?1:0);gl.drawArrays(gl.POINTS,0,particles.length);
+  };
+}
+try{renderer=initGL()}catch{renderer=null}
+if(!renderer){
+  const fallback=document.createElement("canvas");fallback.id="sky";fallback.setAttribute("aria-hidden","true");
+  sky.replaceWith(fallback);const pen=fallback.getContext("2d");
+  renderer=time=>{
+    pen.setTransform(dpr,0,0,dpr,0,0);pen.clearRect(0,0,width,height);pen.globalCompositeOperation="lighter";
+    const scale=Math.min(width*.33,height*.235,310),t=reduced?9:time;
+    for(let i=0;i<particles.length;i+=5){
+      const p=particles[i],type=p[9],delay=p[10];let x,y,alpha=1;
+      if(type<1.5){
+        if(stage!=="intro")continue;
+        let e=clamp((t-.15-delay)/3);e=e*e*(3-2*e);
+        const xx=p[3]*(1-e)+p[0]*e,zz=p[5]*(1-e)+p[2]*e;
+        const angle=.38*Math.sin(t*.58),z=zz*Math.cos(angle)-xx*Math.sin(angle);
+        const k=4.8/(4.8-z);
+        x=width*.5+(xx*Math.cos(angle)+zz*Math.sin(angle))*scale*k;
+        y=height*.37+(p[4]*(1-e)+p[1]*e)*scale*k;alpha=e;
+      }else if(type<2.5){
+        if(stage!=="intro"||reduced)continue;
+        const age=t%12.5-delay;if(age<0||age>2.9)continue;
+        const e=1-Math.pow(1-age/2.9,2.5);
+        x=p[0]*width+p[3]*Math.min(width,height)*.22*e;y=p[1]*height+p[4]*Math.min(width,height)*.22*e+age*age*13;alpha=1-age/2.9;
+      }else{x=p[0]*width;y=p[1]*height;alpha=.2}
+      pen.globalAlpha=alpha;pen.fillStyle="rgb("+p.slice(6,9).map(v=>Math.round(v*255)).join(",")+")";
+      pen.font="bold 7px monospace";pen.fillText(glyphList[p[11]],x,y);
+    }
+    pen.globalAlpha=1;pen.globalCompositeOperation="source-over";
+  };
+  renderer.resize=()=>{fallback.width=Math.round(width*dpr);fallback.height=Math.round(height*dpr)};
+}
 function resize(){
   width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
-  sky.width=Math.round(width*dpr);sky.height=Math.round(height*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(renderer.resize)renderer.resize();
+  else{sky.width=Math.round(width*dpr);sky.height=Math.round(height*dpr)}
 }
 addEventListener("resize",resize);resize();
-const stars=Array.from({length:155},()=>({x:rnd(),y:rnd(),p:rand(0,6.28),g:glyphs[Math.floor(rand(0,6))],s:rand(8,13)}));
-const bursts=[];
-function shape(kind,t){
-  if(kind===1){
-    return [Math.pow(Math.sin(t),3),-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))/17];
-  }
-  if(kind===2){
-    const v=(t/(Math.PI*2)*10)%10, i=Math.floor(v),f=v-i;
-    const a=i*Math.PI/5-Math.PI/2,b=(i+1)*Math.PI/5-Math.PI/2;
-    const r=i%2 ? .43 : 1,q=(i+1)%2 ? .43 : 1;
-    return [Math.cos(a)*r*(1-f)+Math.cos(b)*q*f,Math.sin(a)*r*(1-f)+Math.sin(b)*q*f];
-  }
-  if(kind===3){
-    const r=.72+.28*Math.cos(t*5);return [r*Math.cos(t),r*Math.sin(t)];
-  }
-  return [Math.cos(t),Math.sin(t)];
-}
-function explode(x,y,size,kind,color,at){
-  const sparks=[];
-  for(let i=0;i<145;i++){
-    const a=i/145*Math.PI*2,xy=shape(kind,a),spread=rand(.88,1.06);
-    let depth=rand(-.45,.45);
-    if(kind===0){
-      const z=1-2*(i+.5)/145,rad=Math.sqrt(1-z*z),angle=i*2.399963;
-      xy[0]=rad*Math.cos(angle);xy[1]=rad*Math.sin(angle);depth=z;
-    }
-    sparks.push({dx:xy[0]*size*spread,dy:xy[1]*size*spread,
-      dz:depth*size,delay:rand(0,.22),phase:rand(0,6.28),life:rand(1.8,2.8),g:glyphs[Math.floor(rand(0,glyphs.length))]});
-  }
-  bursts.push({x,y,kind,color,at,sparks});
-}
-let elapsed=0,stage="intro",last=0,cycle=0;
-const schedule=[
-  [.35,.50,.31,.24,0,0],[1.15,.27,.38,.21,1,2],
-  [1.95,.73,.32,.23,2,1],[2.8,.49,.23,.26,1,0],
-  [3.6,.20,.27,.16,3,3],[4.3,.80,.24,.18,0,2],
-  [5.2,.48,.32,.27,2,3],[6.3,.28,.25,.18,1,1],
-  [7.1,.70,.27,.23,1,0]
-];
-function tickSky(dt){
-  elapsed+=dt;
-  while(cycle<schedule.length && elapsed>=schedule[cycle][0]-.65){
-    const [at,x,y,r,k,c]=schedule[cycle++];
-    explode(x,y,r*Math.min(width,height),k,palette[c],at);
-  }
-  if(elapsed>10.5){
-    elapsed=0;cycle=0;bursts.length=0;
-  }
-}
-function drawSky(time){
-  const dt=last?Math.min(.05,(time-last)/1000):0;last=time;
-  if(!reduced) tickSky(dt);
-  ctx.clearRect(0,0,width,height);
-  ctx.textAlign="center";ctx.textBaseline="middle";
-  for(const s of stars){
-    ctx.globalAlpha=.23+.18*Math.sin(time*.0013+s.p);
-    ctx.fillStyle=palette[Math.floor(s.p)%palette.length];
-    ctx.font=s.s+'px monospace';ctx.fillText(s.g,s.x*width,s.y*height);
-  }
-  ctx.globalCompositeOperation="lighter";
-  if(stage==="intro")drawLightRays(reduced?8:elapsed);
-  for(let i=stage==="intro"?bursts.length-1:-1;i>=0;i--){
-    const b=bursts[i],age=elapsed-b.at;
-    if(age>3){bursts.splice(i,1);continue}
-    if(age<0){
-      const t=clamp((age+.65)/.65),x=b.x*width,y=height*(1-t)+b.y*height*t;
-      ctx.fillStyle=b.color;ctx.font="bold 11px monospace";
-      for(let j=0;j<20;j++){
-        ctx.globalAlpha=t*(1-j/20)*.8;
-        ctx.fillText(glyphs[j%glyphs.length],x+Math.sin(j*1.7)*j*.18,y+j*3.5);
-      }
-      continue;
-    }
-    const t=clamp(age/2.8),expand=1-Math.pow(1-t,2.3);
-    const x=b.x*width,y=b.y*height;
-    if(age<.24){
-      const g=ctx.createRadialGradient(x,y,0,x,y,22);
-      g.addColorStop(0,"#fff4da");g.addColorStop(1,"#ffb4e000");
-      ctx.globalAlpha=1-age/.24;ctx.fillStyle=g;ctx.fillRect(x-22,y-22,44,44);
-    }
-    ctx.fillStyle=b.color;ctx.font='bold '+Math.max(9,Math.min(15,width/65))+'px monospace';
-    for(const p of b.sparks){
-      if(age>p.life)continue;
-      const alpha=clamp(1-age/p.life);
-      for(let j=0;j<3;j++){
-        const local=clamp((age-p.delay)/2.8);
-        const e=Math.max(0,1-Math.pow(1-local,2.3)-j*.035);
-        const turn=.35*Math.sin(age*.8),co=Math.cos(turn),si=Math.sin(turn);
-        const dx=p.dx*co+p.dz*si,dz=p.dz*co-p.dx*si;
-        const perspective=1/(1-dz*e/850);
-        const px=x+(dx*e+Math.sin(p.phase+age*2)*age*1.3)*perspective;
-        const py=y+(p.dy*e+age*age*9)*perspective;
-        ctx.globalAlpha=clamp(alpha*(1-j*.23)*(.8+.2*Math.sin(p.phase+age*10))*perspective);
-        ctx.fillText(j?p.g:glyphs[(Math.floor(p.phase*3+age*2))%glyphs.length],px,py);
-      }
-    }
-  }
-  if(stage==="intro")drawSculpture(reduced?8:elapsed);
-  ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
-  if(!reduced)requestAnimationFrame(drawSky);
-}
-requestAnimationFrame(drawSky);
+function animate(now){renderer((now-epoch)/1000);if(!reduced)requestAnimationFrame(animate)}
+requestAnimationFrame(animate);
 
-// A tube swept along a heart curve, with real depth for each character.
-const sculpture=[];
-{
-  for(let i=0;i<220;i++){
-    const t=i/220*Math.PI*2;
-    const heart=a=>[Math.pow(Math.sin(a),3),-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17];
-    const [x,y]=heart(t),[nx,ny]=heart(t+.002);
-    const len=Math.hypot(nx-x,ny-y)||1,tx=-(ny-y)/len,ty=(nx-x)/len;
-    for(let j=0;j<8;j++){
-      const a=j/8*Math.PI*2+t*2,r=.105+.02*Math.sin(t*3);
-      const z=Math.sin(a)*r;
-      sculpture.push({
-        x:x+tx*Math.cos(a)*r,y:y+ty*Math.cos(a)*r,z,
-        nx:tx*Math.cos(a),ny:ty*Math.cos(a),nz:Math.sin(a),
-        delay:(t/(Math.PI*2))*.95+rand(0,1.1),
-        sx:rand(-1.8,1.8),sy:rand(1.5,2.7),sz:rand(-1.8,1.8),
-        phase:rand(0,6.28),glyph:glyphs[Math.floor(rand(0,glyphs.length))]
-      });
-    }
-  }
-  // Nested contours give the heart a rounded, luminous surface.
-  const contour=a=>[Math.pow(Math.sin(a),3),-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17];
-  for(let layer=1;layer<=11;layer++){
-    const r=layer/12;
-    for(let i=0;i<115;i++){
-      const a=(i+layer*.37)/115*Math.PI*2,[x,y]=contour(a);
-      const z=.31*Math.sqrt(1-r*r)*Math.cos(a*.15);
-      sculpture.push({x:x*r,y:y*r,z,nx:x*r,ny:y*r,nz:Math.sqrt(1-r*r),
-        tint:layer%4===0?2:layer%3===0?1:0,delay:rand(.3,2.6),
-        sx:rand(-2.3,2.3),sy:rand(1.6,3),sz:rand(-2,2),
-        phase:rand(0,6.28),glyph:glyphs[Math.floor(rand(0,glyphs.length))]});
-    }
-  }
-  // Inclined rings wrap around the sculpture in three dimensions.
-  for(let ring=0;ring<2;ring++){
-    for(let i=0;i<320;i++){
-      const a=i/320*Math.PI*2,r=1.38+ring*.16;
-      const x=r*Math.cos(a),z=r*Math.sin(a)*.64;
-      const y=.24*Math.sin(a)+(ring?-.28:.25)+x*(ring ? .27 : -.27);
-      sculpture.push({x,y,z,nx:Math.cos(a),ny:0,nz:Math.sin(a),tint:ring?3:2,
-        delay:1+i/320*1.5,sx:rand(-2,2),sy:rand(1.5,2.7),sz:rand(-2,2),
-        phase:a,glyph:glyphs[i%glyphs.length]});
-    }
-  }
-  // Small faceted stars travel into place around the heart.
-  const vertices=[[1,0,0],[-1,0,0],[0,1.5,0],[0,-1.5,0],[0,0,1],[0,0,-1]];
-  const edges=[[0,2],[2,1],[1,3],[3,0],[0,4],[1,4],[2,4],[3,4],[0,5],[1,5],[2,5],[3,5]];
-  for(const [cx,cy,cz,r,tint] of [[-1.38,-.45,.15,.11,2],[1.38,-.26,-.2,.13,3],[.67,-1.2,.25,.075,2]]){
-    for(const [a,b] of edges)for(let j=0;j<12;j++){
-      const t=j/12,v=vertices[a].map((n,k)=>n*(1-t)+vertices[b][k]*t);
-      sculpture.push({x:cx+v[0]*r,y:cy+v[1]*r,z:cz+v[2]*r,
-        nx:v[0],ny:v[1]/1.5,nz:v[2],tint,delay:rand(.4,2),
-        sx:rand(-2,2),sy:rand(1.5,2.7),sz:rand(-1.8,1.8),
-        phase:rand(0,6.28),glyph:glyphs[Math.floor(rand(0,glyphs.length))]});
-    }
-  }
+function shape(kind,a){
+  return kind===1
+    ? [Math.pow(Math.sin(a),3),-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17]
+    : [Math.cos(a),Math.sin(a)];
 }
-function drawLightRays(time){
-  const x=width*.5,y=height*.43,r=Math.min(width,height)*.38;
-  const glow=ctx.createRadialGradient(x,y,0,x,y,r);
-  glow.addColorStop(0,"#f6a3ff38");glow.addColorStop(.4,"#a580ff16");glow.addColorStop(1,"#b380ff00");
-  ctx.globalAlpha=clamp(time/2)*.8;ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,r*2,r*2);
-  ctx.font="9px monospace";ctx.textAlign="center";
-  for(let i=0;i<38;i++){
-    const a=i/38*Math.PI*2+time*.025;
-    for(let j=0;j<15;j++){
-      const d=r*(.48+j*.038),fade=(1-j/15)*clamp(time/2);
-      ctx.globalAlpha=.18*fade*(.65+.35*Math.sin(time*2+i));
-      ctx.fillStyle=palette[i%5];
-      ctx.fillText(glyphs[(i+j)%glyphs.length],x+Math.cos(a)*d,y+Math.sin(a)*d*.66);
-    }
-  }
-  ctx.globalAlpha=1;
-}
-function drawSculpture(time){
-  const scale=Math.min(width*.27,height*.22,245);
-  const cx=width*.5,cy=height*.37;
-  const ay=.48*Math.sin(time*.65),ax=.13*Math.cos(time*.48);
-  const ca=Math.cos(ay),sa=Math.sin(ay),cb=Math.cos(ax),sb=Math.sin(ax);
-  const projected=[];
-  for(const p of sculpture){
-    const v=reduced?1:clamp((time-.35-p.delay)/2.8);
-    if(v<=0)continue;
-    const e=v*v*v*(v*(v*6-15)+10);
-    const arc=Math.sin(e*Math.PI),twist=arc*.7;
-    const x=p.sx*(1-e)+p.x*e+Math.sin(p.phase+time*1.4)*arc*.25;
-    const y=p.sy*(1-e)+p.y*e-arc*.35;
-    const z=p.sz*(1-e)+p.z*e+Math.cos(p.phase+time*1.4)*arc*.3;
-    const rx=x*ca+z*sa,rz=z*ca-x*sa;
-    const ry=y*cb-rz*sb,depth=y*sb+rz*cb;
-    const perspective=4.5/(4.5-depth);
-    const light=clamp(.53+.32*(p.nz*ca-p.nx*sa)+.16*(-p.ny));
-    projected.push({x:cx+rx*scale*perspective,y:cy+ry*scale*perspective,
-      z:depth,s:perspective,alpha:clamp(e*2),light,g:p.glyph,tint:p.tint});
-  }
-  projected.sort((a,b)=>a.z-b.z);
-  for(const p of projected){
-    ctx.globalAlpha=p.alpha*(.35+.6*p.light);
-    ctx.fillStyle=p.tint!==undefined?palette[p.tint]:p.z>0?palette[0]:palette[1];
-    if(p.light>.78)ctx.fillStyle=palette[2];
-    ctx.font='bold '+Math.round(Math.max(6,Math.min(17,scale*.067*p.s)))+'px monospace';
-    ctx.fillText(p.g,p.x,p.y);
-  }
-  ctx.globalAlpha=1;
-}
-
 function drawHeart(id){
   const c=$(id),g=c.getContext("2d"),cx=c.width/2,cy=c.height*.48;
   g.clearRect(0,0,c.width,c.height);g.textAlign="center";g.textBaseline="middle";
@@ -432,7 +414,7 @@ function showSlide(i){
 let introTimer;
 function scheduleIntro(){
   clearTimeout(introTimer);
-  if(!reduced)introTimer=setTimeout(()=>{if(stage==="intro"&&!$("editor").open){buildSlides();scene("gallery")}},10500);
+  if(!reduced)introTimer=setTimeout(()=>{if(stage==="intro"&&!$("editor").open){buildSlides();scene("gallery")}},13000);
 }
 function scene(name){
   clearTimeout(introTimer);
@@ -442,7 +424,7 @@ function scene(name){
   }
   if(name!=="intro")requestAnimationFrame(()=>$(name).classList.add("visible"));
 }
-function resetSky(){elapsed=0;cycle=0;bursts.length=0;last=0}
+function resetSky(){epoch=performance.now()}
 $("open").onclick=()=>{buildSlides();scene("gallery")};
 $("prev").onclick=()=>{if(current>0)showSlide(current-1)};
 $("next").onclick=()=>{if(current<items.length-1)showSlide(current+1);else scene("end")};
