@@ -410,6 +410,23 @@ function makeWordRenderer(){
   g.useProgram(program);
   const texCanvas=document.createElement("canvas");texCanvas.width=2048;texCanvas.height=2048;
   const pen=texCanvas.getContext("2d"),unit=2048/2.2;
+  function contourPath(r){
+    const path=new Path2D();
+    outline.forEach(([x,y],i)=>{
+      const px=(x*r+1.1)*unit,py=(y*r+1.1)*unit;
+      if(i===0)path.moveTo(px,py);else path.lineTo(px,py);
+    });
+    path.closePath();return path;
+  }
+  const silhouette=contourPath(1);
+  const glass=pen.createLinearGradient(300,200,1600,1800);
+  glass.addColorStop(0,"rgba(255,168,227,.23)");
+  glass.addColorStop(.32,"rgba(180,101,255,.10)");
+  glass.addColorStop(.61,"rgba(95,196,255,.05)");
+  glass.addColorStop(1,"rgba(255,112,185,.20)");
+  pen.fillStyle=glass;pen.fill(silhouette);
+  pen.strokeStyle="#ffafe4";pen.lineWidth=2.4;pen.shadowColor="#f77ad8";pen.shadowBlur=12;
+  pen.stroke(silhouette);pen.shadowBlur=0;
   pen.textAlign="center";pen.textBaseline="middle";
   pen.font='700 '+(wordSize*unit)+'px "Segoe UI",Tahoma,Arial,sans-serif';
   const ink=["#ffc5e8","#e0caff","#a8f8f0","#ffe0a7","#fff0fa"];
@@ -417,6 +434,32 @@ function makeWordRenderer(){
     if(w.side<0)continue;
     pen.fillStyle=ink[palette.indexOf(w.color)];
     pen.fillText(w.text,(w.x+1.1)*unit,(w.y+1.1)*unit,w.span*unit);
+  }
+  // Lettering follows the edge of the heart.
+  const rim=outline.map(([x,y])=>[(x*.985+1.1)*unit,(y*.985+1.1)*unit]);
+  const distance=[0];let perimeter=0;
+  for(let i=1;i<rim.length;i++){
+    perimeter+=Math.hypot(rim[i][0]-rim[i-1][0],rim[i][1]-rim[i-1][1]);distance.push(perimeter);
+  }
+  pen.font='700 '+(.047*unit)+'px "Segoe UI",Tahoma,Arial,sans-serif';
+  pen.textAlign="center";pen.textBaseline="middle";
+  let cursor=0,index=1,phrase=0;
+  while(cursor<perimeter){
+    const text=wishes[phrase++%wishes.length]+"  ✦  ";
+    const letters=typeof Intl.Segmenter==="function"
+      ? [...new Intl.Segmenter(undefined,{granularity:"grapheme"}).segment(text)].map(v=>v.segment)
+      : Array.from(text);
+    for(const letter of letters){
+      const advance=pen.measureText(letter).width;
+      if(cursor+advance>perimeter){cursor=perimeter;break}
+      const mid=cursor+advance*.5;
+      while(index<rim.length-1&&distance[index]<mid)index++;
+      const a=rim[index-1],b=rim[index],f=(mid-distance[index-1])/(distance[index]-distance[index-1]||1);
+      const x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
+      pen.save();pen.translate(x,y);pen.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));
+      pen.fillStyle=ink[phrase%ink.length];pen.fillText(letter,0,0);pen.restore();
+      cursor+=advance;
+    }
   }
   const texture=g.createTexture();g.bindTexture(g.TEXTURE_2D,texture);
   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,texCanvas);
@@ -435,6 +478,16 @@ function makeWordRenderer(){
     if(side>0)vertices.push(...a,...b,...c,...c,...b,...d);
     else vertices.push(...a,...c,...b,...c,...d,...b);
   }
+  const wallStart=vertices.length/5;
+  function edgePoint(p,side){
+    const [x,y]=p,z=side*.30*Math.sqrt(Math.max(.04,1-x*x-y*y*.65));
+    return [x,y,z,(x+1.1)/2.2,(y+1.1)/2.2];
+  }
+  for(let i=1;i<outline.length;i++){
+    const a=edgePoint(outline[i-1],1),b=edgePoint(outline[i],1);
+    const c=edgePoint(outline[i-1],-1),d=edgePoint(outline[i],-1);
+    vertices.push(...a,...b,...c,...c,...b,...d);
+  }
   const buffer=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buffer);
   g.bufferData(g.ARRAY_BUFFER,new Float32Array(vertices),g.STATIC_DRAW);
   for(const [name,n,offset] of [["aPosition",3,0],["aUV",2,3]]){
@@ -448,7 +501,8 @@ function makeWordRenderer(){
     g.viewport(0,0,wordCanvas.width,wordCanvas.height);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
     if(stage!=="intro")return;
     const c=cameraAt(time);g.uniform4f(camera,...c.slice(0,4));g.uniform2f(focus,...c.slice(4,6));
-    g.uniform2f(size,width,height);g.drawArrays(g.TRIANGLES,0,vertices.length/5);
+    g.uniform2f(size,width,height);g.drawArrays(g.TRIANGLES,0,wallStart);
+    g.disable(g.CULL_FACE);g.drawArrays(g.TRIANGLES,wallStart,vertices.length/5-wallStart);g.enable(g.CULL_FACE);
   };
 }
 try{wordRenderer=makeWordRenderer()}catch{wordRenderer=null}
