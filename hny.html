@@ -16,11 +16,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 28%,#53275270,transparent 48%),radial-gradient(ellipse at 85% 75%,#12475980,transparent 43%),radial-gradient(ellipse at 55% 5%,#32245888,transparent 40%)}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#ff9bdb20,transparent 32%),radial-gradient(ellipse at 50% 90%,#0b0926a0,transparent 60%)}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#words{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden}
 .scene{grid-area:1/1;width:100%;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:38px 22px;transition:opacity 1s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);position:relative}
 .scene[hidden]{display:none}
 .intro{text-align:center;justify-content:flex-end;padding-bottom:clamp(55px,12vh,140px)}
-.intro-content{opacity:0;transform:translateY(18px);animation:arrive 1.8s 1s both}
+.intro-content{opacity:0;transform:translateY(18px);animation:arrive 1.8s 3s both}
 .eyebrow{font-family:Georgia,serif;letter-spacing:.36em;font-size:11px;text-transform:uppercase;color:var(--mint)}
 h1,h2,p{margin:0}
 h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,9vw,112px);line-height:1.02;letter-spacing:-.055em;background:linear-gradient(105deg,#fff1b9,#ff9ccb 36%,#d6b2ff 62%,#8df1ed);color:transparent;background-clip:text;-webkit-background-clip:text;margin:12px 0;text-shadow:0 0 60px #ff94dc33}
@@ -75,6 +76,7 @@ input[type=file]{max-width:100%;font-size:13px}
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="words" aria-hidden="true"></canvas>
 <main>
   <section class="scene intro" id="intro">
     <div class="intro-content">
@@ -149,12 +151,12 @@ const sky=$("sky"),glyphList="·.:;+*x#✦",colors=[
 let width=innerWidth,height=innerHeight,dpr=1,epoch=performance.now(),gl=null,renderer;
 // Camera poses in seconds contain yaw, pitch, roll, zoom and screen focus.
 const cameraKeys=[
-  [0,-1.05,.30,-.10,1.55,-.10,.04],
-  [2.5,-.76,.19,-.07,1.35,-.07,.02],
-  [5.2,.03,-.07,.015,1.02,0,0],
-  [8.4,.90,-.25,.075,1.12,.045,-.015],
-  [10.7,.38,-.11,.035,.94,.02,0],
-  [13,0,0,0,.82,0,0]
+  [0,-.45,.12,-.04,3.8,-.035,.01],
+  [2.5,-.25,.08,-.02,2.75,-.025,0],
+  [5.2,.08,-.04,0,1.28,0,0],
+  [8.4,1.05,-.18,.045,1.08,.02,0],
+  [10.7,3.65,-.06,.015,1.00,0,0],
+  [13,6.283185,0,0,.94,0,0]
 ];
 function cameraAt(time){
   if(reduced)return [0,0,0,1,0,0];
@@ -247,7 +249,7 @@ function initGL(){
       vec3 p=aPos;float alpha=1.0;float sz=7.0;
       if(type<1.5){
         if(uIntro<0.5){gl_Position=vec4(3.0,3.0,0.0,1.0);gl_PointSize=1.0;return;}
-        float e=uStill>0.5?1.0:ease((time-.15-delay)/3.0);
+        float e=(uStill>0.5||type<0.5)?1.0:ease((time-.15-delay)/3.0);
         float arc=sin(e*3.14159);
         p=mix(aStart,aPos,e);
         p.x+=arc*.35*sin(phase+time*1.8);
@@ -264,6 +266,7 @@ function initGL(){
         vec2 xy=vec2(uSize.x*(.5+uFocus.x),uSize.y*(.37+uFocus.y))+p.xy*scale*k*uCamera.w;
         gl_Position=vec4(xy.x/uSize.x*2.0-1.0,1.0-xy.y/uSize.y*2.0,0.0,1.0);
         alpha=clamp(e*2.5,0.0,1.0)*clamp(.70+p.z*.32,.20,1.0);
+        if(type<0.5)alpha*=.18;
         sz=(type<0.5?5.3:6.8)*k*clamp(scale/150.0,.85,1.5);
       }else if(type<2.5){
         if(uIntro<0.5||uStill>0.5){gl_Position=vec4(3.0,3.0,0.0,1.0);gl_PointSize=1.0;return;}
@@ -352,7 +355,7 @@ if(!renderer){
       const p=particles[i],type=p[9],delay=p[10];let x,y,alpha=1;
       if(type<1.5){
         if(stage!=="intro")continue;
-        let e=clamp((t-.15-delay)/3);e=e*e*(3-2*e);
+        let e=type<.5?1:clamp((t-.15-delay)/3);e=e*e*(3-2*e);
         const xx=p[3]*(1-e)+p[0]*e,zz=p[5]*(1-e)+p[2]*e;
         const angle=yaw+(type>.5?t*.09:0),z=zz*Math.cos(angle)-xx*Math.sin(angle);
         const k=4.8/(4.8-z);
@@ -376,11 +379,84 @@ if(!renderer){
 }
 function resize(){
   width=innerWidth;height=innerHeight;dpr=Math.min(devicePixelRatio||1,2);
+  const words=document.getElementById("words");
+  words.width=Math.round(width*dpr);words.height=Math.round(height*dpr);
   if(renderer.resize)renderer.resize();
   else{sky.width=Math.round(width*dpr);sky.height=Math.round(height*dpr)}
 }
 addEventListener("resize",resize);resize();
-function animate(now){renderer((now-epoch)/1000);if(!reduced)requestAnimationFrame(animate)}
+// New Year wishes follow contours on both sides of the heart.
+const wishes=["Happy New Year","สวัสดีปีใหม่","新年快乐","あけましておめでとう",
+  "새해 복 많이 받아","Feliz año nuevo","Bonne année","Frohes neues Jahr",
+  "С Новым годом","Buon anno","Feliz Ano Novo","Selamat Tahun Baru"];
+const wordCanvas=$("words"),wordPen=wordCanvas.getContext("2d"),wordPoints=[];
+function heartXY(a,r){
+  return [Math.pow(Math.sin(a),3)*r,
+    -(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17*r];
+}
+for(const side of [1,-1])for(let layer=0;layer<8;layer++){
+  const r=.18+layer*.115,curve=[],lengths=[0];let total=0;
+  for(let j=0;j<=320;j++){
+    const p=heartXY(j/320*Math.PI*2,r);curve.push(p);
+    if(j){total+=Math.hypot(p[0]-curve[j-1][0],p[1]-curve[j-1][1]);lengths.push(total)}
+  }
+  const count=Math.max(3,Math.floor(total/.38));
+  let seg=1;
+  for(let j=0;j<count;j++){
+    const dist=(j+.37*(layer%2))/count*total;
+    while(seg<320&&lengths[seg]<dist)seg++;
+    const f=(dist-lengths[seg-1])/(lengths[seg]-lengths[seg-1]||1);
+    const a=curve[seg-1],b=curve[seg],x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+    wordPoints.push({x,y,z:side*.43*Math.sqrt(1-r*r),nx:x,ny:y,
+      nz:side*Math.sqrt(1-r*r),tx:dx/len,ty:dy/len,side,
+      text:wishes[(j+layer*3)%wishes.length],color:palette[(j+layer)%5]});
+  }
+}
+function drawWords(time){
+  wordPen.setTransform(dpr,0,0,dpr,0,0);
+  wordPen.clearRect(0,0,width,height);
+  if(stage!=="intro")return;
+  const [yaw,pitch,roll,zoom,fx,fy]=cameraAt(reduced?13:time);
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const cr=Math.cos(roll),sr=Math.sin(roll),scale=Math.min(width*.33,height*.235,310)*zoom;
+  function transform(x,y,z){
+    const xx=x*cy+z*sy,zz=z*cy-x*sy;
+    const yy=y*cp-zz*sp,depth=y*sp+zz*cp;
+    return [xx*cr-yy*sr,xx*sr+yy*cr,depth];
+  }
+  function project(p){
+    const k=4.8/(4.8-p[2]);
+    return [width*(.5+fx)+p[0]*scale*k,height*(.37+fy)+(p[1]+.025*Math.sin(time*1.2))*scale*k,k];
+  }
+  const visible=[];
+  for(const w of wordPoints){
+    const n=transform(w.nx,w.ny,w.nz);
+    if(n[2]<-.12)continue;
+    const p=transform(w.x,w.y,w.z),q=transform(w.x+w.tx*.01,w.y+w.ty*.01,w.z);
+    const a=project(p),b=project(q);
+    let angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    if(angle>Math.PI/2)angle-=Math.PI;
+    if(angle<-Math.PI/2)angle+=Math.PI;
+    visible.push({w,x:a[0],y:a[1],z:p[2],angle,k:a[2],alpha:clamp(n[2]*3+.36)});
+  }
+  visible.sort((a,b)=>a.z-b.z);
+  wordPen.textAlign="center";wordPen.textBaseline="middle";
+  for(const p of visible){
+    const size=Math.max(5,scale*.047*p.k);
+    if(p.x< -150||p.x>width+150||p.y< -80||p.y>height+80)continue;
+    wordPen.save();wordPen.translate(p.x,p.y);wordPen.rotate(p.angle);
+    wordPen.globalAlpha=p.alpha*.94;wordPen.fillStyle=p.w.color;
+    wordPen.font='600 '+size+'px "Segoe UI",Tahoma,Arial,sans-serif';
+    wordPen.fillText(p.w.text,0,0,scale*.34*p.k);
+    wordPen.restore();
+  }
+}
+function animate(now){
+  const time=(now-epoch)/1000;
+  renderer(time);drawWords(time);
+  if(!reduced)requestAnimationFrame(animate);
+}
 requestAnimationFrame(animate);
 
 function shape(kind,a){
